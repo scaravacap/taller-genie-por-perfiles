@@ -1,0 +1,659 @@
+{
+ "app": {
+  "title": "Taller Genie por perfiles",
+  "subtitle": "Tres caminos, una misma aseguradora de práctica",
+  "intro": "Elijan el camino que corresponde a su trabajo. Los tres usan datos sintéticos de una aseguradora ficticia, así que pueden experimentar sin riesgo. Cada paso trae el prompt listo para copiar y el resultado esperado, para que sepan si van bien.",
+  "repoUrl": "https://github.com/scaravacap/taller-genie-por-perfiles",
+  "defaultCatalog": "taller_genie",
+  "preparacion": [
+   {
+    "titulo": "Un Git folder con el repositorio",
+    "texto": "En el workspace, **Workspace > Create > Git folder** y peguen la URL del repositorio. Ahí están los tres notebooks que crean los datos."
+   },
+   {
+    "titulo": "Cómputo serverless",
+    "texto": "Los notebooks de inicialización corren en cómputo serverless y tardan cerca de 1 minuto."
+   },
+   {
+    "titulo": "Un catálogo para cada participante",
+    "texto": "El valor por defecto es `taller_genie`. Si varias personas comparten workspace, cada una usa su propio catálogo (por ejemplo `taller_genie_sunombre`) en el widget del notebook y en el campo Catálogo de esta página."
+   }
+  ],
+  "faq": [
+   {
+    "question": "¿Los datos son reales?",
+    "answer": "No. Son 100% sintéticos y deterministas: una aseguradora ficticia con ramos Vida, Salud, Autos y Hogar. Todos obtienen los mismos números, por eso cada paso indica el resultado esperado."
+   },
+   {
+    "question": "¿Puedo ejecutar el notebook de datos más de una vez?",
+    "answer": "Sí. Recrea las tablas desde cero cada vez."
+   },
+   {
+    "question": "Genie respondió distinto a la guía, ¿hice algo mal?",
+    "answer": "Los modelos de lenguaje no responden igual dos veces. Si la cifra difiere, pidan a Genie que explique cómo la calculó y comparen la definición con la de la guía."
+   },
+   {
+    "question": "¿Puedo hacer los tres tracks?",
+    "answer": "Sí. Los tres comparten el mismo mundo de datos, así que lo que descubran en uno les sirve para entender los otros."
+   }
+  ]
+ },
+ "tracks": [
+  {
+   "id": "ciencia-datos-ia",
+   "numero": 1,
+   "title": "Científico de Datos e Ingeniero de IA/ML",
+   "subtitle": "De la exploración al modelo registrado con Genie Code",
+   "description": "Ustedes construyen modelos. Con Genie Code exploran los datos de una aseguradora, entrenan un modelo de cancelación de pólizas y otro de fraude, pronostican el recaudo por región, escalan el entrenamiento a muchas series y aplican IA generativa al texto de los siniestros.",
+   "icon": "🧪",
+   "color": "#7C3AED",
+   "herramienta": "Genie Code",
+   "notebook": "notebooks/01_inicializar_track1_ciencia_datos.py",
+   "esquemas": [
+    "ciencia_datos"
+   ],
+   "estimatedMinutes": 70,
+   "participantCount": 0,
+   "steps": [
+    {
+     "id": "ds-0",
+     "title": "Preparen sus datos",
+     "tool": "Notebook",
+     "minutes": 5,
+     "description": "Creen las seis tablas del esquema `ciencia_datos` con un notebook. No tienen que escribir código: solo lo ejecutan.\n\n1. En el menú lateral, **Workspace > Create > Git folder**, con la URL del repositorio del taller.\n2. Abran `notebooks/01_inicializar_track1_ciencia_datos`.\n3. Conecten el cómputo **Serverless** (arriba a la derecha) y pulsen **Run all**. Tarda 1 minuto.\n4. La última parte imprime seis líneas `OK`. Si alguna dice `ERROR`, ejecuten el notebook completo otra vez: es seguro repetirlo.\n5. Creen un notebook nuevo para el resto del track y abran **Genie Code** (el panel del asistente a la derecha, o `Cmd/Ctrl + I` en una celda).",
+     "prompt": null,
+     "expectedOutput": "Seis tablas en `{catalogo}.ciencia_datos`: polizas (14.000 filas), siniestros (16.035), recaudo_diario (25.560), clientes (9.000), productos (22) y sucursales (48).",
+     "tips": [
+      "Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.",
+      "Los datos son sintéticos y deterministas: todos obtienen los mismos números, por eso la guía puede decirles qué esperar."
+     ],
+     "warningNote": null,
+     "stepNumber": 0
+    },
+    {
+     "id": "ds-1",
+     "title": "Exploración inicial con Genie Code",
+     "tool": "Genie Code",
+     "minutes": 7,
+     "description": "Pídanle a Genie Code un perfil de las tablas y una lectura de la serie de recaudo. La exploración que genera sirve para cualquier otra tabla: cambien el nombre y obtienen un perfil completo.",
+     "prompt": "Haz un análisis exploratorio de las tablas {catalogo}.ciencia_datos.polizas, {catalogo}.ciencia_datos.siniestros y {catalogo}.ciencia_datos.recaudo_diario:\n\n1. Número de filas, nulos por columna y tipos de las tres tablas\n2. Tasa de cancelación (cancelada_12m) por ramo, canal_venta y forma_pago. Ten en cuenta que la etiqueta es nula en las pólizas cuya ventana de 12 meses no ha cerrado\n3. Distribución de monto_reclamado_cop por tipo_siniestro (boxplot, escala logarítmica)\n4. Porcentaje de siniestros con fraude_confirmado por ramo\n5. Recaudo diario total de Antioquia en Autos: serie de tiempo, y promedio por día de la semana y por día del mes\n6. Un resumen de 5 hallazgos que me servirían para modelar\n\nUsa Plotly y deja una celda de texto con las conclusiones.",
+     "expectedOutput": "Seis bloques con gráficos. Debe aparecer que cancelada_12m es nula en 5.734 pólizas (las etiquetadas son 8.266), una cancelación general de 16,0% sobre las etiquetadas, 3,76% de fraude confirmado sobre los siniestros ya cerrados, y que el recaudo cae en fin de semana y sube en los primeros días del mes.",
+     "tips": [
+      "Revisen que Genie Code haya excluido las pólizas sin etiqueta en el punto 2. Si no lo hizo, pídanle: *Excluye las pólizas con cancelada_12m nula*.",
+      "Estos hallazgos definen las variables del paso siguiente."
+     ],
+     "warningNote": null,
+     "stepNumber": 1
+    },
+    {
+     "id": "ds-2",
+     "title": "Variables para predecir la cancelación y cuidado con la fuga de datos",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "description": "Construyan la tabla de entrenamiento. Hay columnas que parecen buenas variables y no lo son, porque se conocen después de que la póliza se cancela.",
+     "prompt": "Quiero predecir cancelada_12m (1 si la póliza se canceló dentro de los 12 meses siguientes a su emisión). Crea una tabla de entrenamiento con PySpark a partir de {catalogo}.ciencia_datos.polizas:\n\n1. Usa solo las pólizas con cancelada_12m no nula\n2. Une con clientes para traer canal_adquisicion\n3. Genera variables: ramo, canal_venta, forma_pago, region, descuento_pct, prima_anual_cop, edad, canal_adquisicion y mes de emisión\n4. Explícame qué columnas de polizas NO debo usar como variables porque se conocen después del evento (fuga de datos) y por qué\n5. Divide en entrenamiento y prueba por fecha_emision: las emitidas antes del 2025-01-01 para entrenar y el resto para probar. Muestra el tamaño de cada parte y la tasa de cancelación en cada una\n6. Guarda la tabla en {catalogo}.ciencia_datos.entrenamiento_cancelacion",
+     "expectedOutput": "8.266 pólizas etiquetadas. Genie Code debe señalar como fuga estado y fecha_cancelacion (y n_siniestros si se calculó con siniestros posteriores a la emisión). La tabla guardada tiene las variables sin esas columnas.",
+     "tips": [
+      "Una variable con AUC de 0,99 en la prueba casi siempre es una fuga. Si el modelo del paso siguiente llega a ese valor, regresen aquí.",
+      "Dividir por fecha imita lo que pasa en producción: entrenar con el pasado y puntuar el futuro."
+     ],
+     "warningNote": null,
+     "stepNumber": 2
+    },
+    {
+     "id": "ds-3",
+     "title": "Entrenar y registrar el modelo con MLflow",
+     "tool": "Genie Code",
+     "minutes": 10,
+     "description": "Entrenen un clasificador, midan lo que importa en un problema desbalanceado y registren el modelo en Unity Catalog.",
+     "prompt": "Entrena un clasificador de cancelación con la tabla {catalogo}.ciencia_datos.entrenamiento_cancelacion:\n\n1. Usa un pipeline de scikit-learn con codificación de las variables categóricas y HistGradientBoostingClassifier (o XGBoost si está disponible)\n2. Trabaja con MLflow: dentro de mlflow.start_run() registra parámetros, las métricas AUC-ROC y AUC-PR (average precision) en la prueba, el modelo con su firma (signature) y un ejemplo de entrada\n3. Compara contra una línea base que predice siempre la tasa promedio y dime cuánto mejora el AUC-PR\n4. Muestra la curva ROC, la curva precisión-recall y la importancia de variables (permutation importance, las 10 principales)\n5. Registra el modelo en Unity Catalog como {catalogo}.ciencia_datos.modelo_cancelacion\n6. Dime qué porcentaje de las cancelaciones capturaría si el equipo de retención llama al 20% de pólizas con mayor probabilidad",
+     "expectedOutput": "Entrenamiento con 3.702 pólizas y prueba con 4.564. AUC-ROC entre 0,68 y 0,78 en la prueba. El AUC-PR queda por encima de la tasa base (entre 0,30 y 0,40 contra 0,17) y el 20% de pólizas con mayor probabilidad captura entre 40% y 50% de las cancelaciones. Las variables más importantes son forma_pago, canal_venta, ramo y descuento_pct. Un modelo registrado con su versión 1 en Unity Catalog.",
+     "tips": [
+      "Con una tasa de cancelación de 16%, la exactitud (accuracy) engaña: predecir siempre \"no cancela\" ya da cerca de 84%. Por eso se mira AUC-PR y la captura en el 20% superior.",
+      "Si el cómputo no permite registrar en Unity Catalog, usen `mlflow.set_registry_uri('databricks-uc')` o registren solo el run y sigan.",
+      "Genie Code puede escribir el código con una variante diferente a la de este prompt. Si algo falla, peguen el error en el chat del asistente y pídanle que lo corrija."
+     ],
+     "warningNote": null,
+     "stepNumber": 3
+    },
+    {
+     "id": "ds-4",
+     "title": "Pronóstico del recaudo",
+     "tool": "Genie Code",
+     "minutes": 10,
+     "description": "Pronostiquen el recaudo diario de Antioquia en Autos para los últimos 30 días. La serie tiene fin de semana, inicios de mes, quincena, festivos de Colombia y tendencia.",
+     "prompt": "Pronostica el recaudo_cop diario de la región Antioquia en el ramo Autos usando {catalogo}.ciencia_datos.recaudo_diario:\n\n1. Filtra Antioquia y Autos y ordena por fecha\n2. Genera variables: día de la semana, es_fin_de_semana, día del mes, es_inicio_de_mes (día 5 o menos), es_quincena (días 15 y 16), es_fin_de_mes (día 28 o más), mes, es_festivo_colombia (festivos oficiales de Colombia en 2024, 2025 y 2026), lag_7, lag_14, promedio móvil de 7 y de 28 días (calculados solo con datos anteriores) y un índice de tendencia\n3. Divide por tiempo: los últimos 30 días para prueba y todo lo anterior para entrenar\n4. Entrena un HistGradientBoostingRegressor y una línea base que repite el valor de hace 7 días\n5. Compara RMSE, MAE, MAPE y R² de los dos en la prueba y regístralos en MLflow\n6. Grafica real contra pronóstico en los 30 días de prueba",
+     "expectedOutput": "Entrenamiento de unas 1.000 filas y prueba de 30. R² del modelo entre 0,80 y 0,92 y MAPE entre 6% y 12%, mejor que la línea base de repetir el valor de hace 7 días. Los fines de semana y los festivos son los puntos más difíciles.",
+     "tips": [
+      "Las variables lag_7 y de promedio móvil deben calcularse con ventanas que solo miren hacia atrás. Si usan datos del mismo día, el modelo se ve mejor de lo que es.",
+      "Nunca mezclen filas al azar entre entrenamiento y prueba en una serie de tiempo."
+     ],
+     "warningNote": null,
+     "stepNumber": 4
+    },
+    {
+     "id": "ds-5",
+     "title": "Una serie por región y ramo: applyInPandas",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "description": "En la vida real hay decenas de series. Con `applyInPandas`, Spark entrena un modelo por cada combinación de región y ramo en paralelo.",
+     "prompt": "Entrena un modelo de pronóstico por cada combinación de región y ramo de {catalogo}.ciencia_datos.recaudo_diario usando groupBy(...).applyInPandas:\n\n1. Define una función que reciba un pandas DataFrame con una sola combinación, genere las variables del paso anterior, divida por tiempo (los últimos 30 días para prueba), entrene un HistGradientBoostingRegressor y devuelva region, ramo, filas_entrenamiento, rmse, mape y r2\n2. Aplícala sobre las 24 combinaciones y guarda el resultado en {catalogo}.ciencia_datos.metricas_pronostico\n3. Muestra la tabla ordenada por MAPE y un gráfico de barras del R² por combinación\n4. Dime cuáles combinaciones son más difíciles de pronosticar y por qué",
+     "expectedOutput": "Una tabla de 24 filas (6 regiones por 4 ramos), cada una con unas 1.000 filas de entrenamiento. El MAPE va de 7% a 14% y el R² de 0,6 a 0,9 según la combinación. El error no depende del volumen de la serie, depende del ruido de cada una, así que ordenen por MAPE y miren cuáles quedan arriba y cuáles abajo.",
+     "tips": [
+      "Cada grupo se entrena en un solo nodo, por eso la función debe leer solo el DataFrame que recibe.",
+      "Si MLflow dentro de la función da problemas de permisos, registren solo las métricas en la tabla de salida."
+     ],
+     "warningNote": null,
+     "stepNumber": 5
+    },
+    {
+     "id": "ds-6",
+     "title": "Detección de fraude con pocos positivos",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "description": "El fraude confirmado es el 3,8% de los siniestros cerrados. Con tan pocos positivos importan las variables que ustedes construyen y la métrica que escogen.",
+     "prompt": "Entrena un modelo para predecir fraude_confirmado en {catalogo}.ciencia_datos.siniestros, usando solo siniestros con fraude_confirmado no nulo:\n\n1. Une con polizas por poliza_id y construye variables que se conocen al reportar el siniestro: dias_desde_emision (fecha_ocurrencia menos fecha_emision de la póliza), dias_hasta_reporte, razon_monto (monto_reclamado_cop dividido entre la mediana de su tipo_siniestro), ramo, tipo_siniestro, canal_reporte, canal_venta y region\n2. Excluye las columnas que se conocen después del reporte (estado, monto_pagado_cop, dias_resolucion, fecha_cierre) y explícame por qué\n3. Entrena un HistGradientBoostingClassifier con un split estratificado 75/25\n4. Reporta AUC-ROC, AUC-PR y la precisión y el recall si se revisa manualmente el 5% de siniestros con mayor puntaje\n5. Muestra la importancia de variables y regístralo todo en MLflow",
+     "expectedOutput": "Entre 14.500 y 14.600 siniestros etiquetados y una tasa base de 3,76%. AUC-ROC entre 0,80 y 0,88 y AUC-PR de 0,5 a 0,65, muy por encima de la tasa base. Las variables más importantes son razon_monto, dias_desde_emision, dias_hasta_reporte y ramo (Autos).",
+     "tips": [
+      "Las pólizas que reclaman en sus primeros 45 días, con montos por encima del doble de la mediana de su tipo y con reportes tardíos, son las que más fraude tienen.",
+      "Una revisión manual del 5% superior es una regla de negocio que el equipo de siniestros puede operar."
+     ],
+     "warningNote": null,
+     "stepNumber": 6
+    },
+    {
+     "id": "ds-7",
+     "title": "IA generativa sobre el texto de los siniestros",
+     "tool": "Genie Code",
+     "minutes": 6,
+     "bonus": true,
+     "description": "La columna `descripcion` tiene el relato del siniestro en texto libre. Las AI Functions de Databricks lo clasifican y extraen datos sin entrenar un modelo.",
+     "prompt": "Con las AI Functions de Databricks SQL, en {catalogo}.ciencia_datos.siniestros:\n\n1. Toma una muestra de 200 siniestros de Autos y usa ai_classify sobre descripcion con las categorías: choque, robo, daño por clima, falla mecánica, otro. Compara con tipo_siniestro y dime el porcentaje de coincidencia\n2. Usa ai_extract para sacar el lugar mencionado y si hubo lesionados\n3. Usa ai_summarize para resumir en una frase las descripciones de los 5 siniestros de mayor monto\n4. Dime cuánto cuesta aproximadamente ejecutarlo sobre toda la tabla",
+     "expectedOutput": "Tres consultas SQL que usan ai_classify, ai_extract y ai_summarize, y una tabla con la coincidencia de la clasificación contra tipo_siniestro.",
+     "tips": [
+      "Si las AI Functions no están habilitadas en su workspace, pídanle a Genie Code que escriba el mismo ejercicio con ai_query sobre un endpoint de modelos fundacionales, o sigan la demostración del facilitador.",
+      "Limiten siempre las pruebas con `LIMIT` o una muestra antes de ejecutar sobre toda la tabla."
+     ],
+     "warningNote": "En Databricks Free Edition las AI Functions pueden no estar disponibles. Pruébenlas antes de la sesión.",
+     "stepNumber": 7
+    },
+    {
+     "id": "ds-8",
+     "title": "Cierre: servir el modelo y qué se lleva cada uno",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "bonus": true,
+     "description": "Pídanle a Genie Code el código para exponer el modelo de cancelación como un servicio y discutan en el grupo dónde lo usarían en su trabajo.",
+     "prompt": "Genera el código para desplegar el modelo {catalogo}.ciencia_datos.modelo_cancelacion como un endpoint de Model Serving serverless con el SDK de Databricks:\n\n1. Asigna el alias Champion a la última versión del modelo\n2. Crea el endpoint con escala a cero\n3. Escribe una petición de prueba con una póliza realista (ramo Autos, canal Digital, pago Mensual, edad 27) y muestra la llamada con Python y con curl\n4. Dime qué monitoreo recomiendas para detectar que el modelo se degrada",
+     "expectedOutput": "Código que asigna el alias, crea el endpoint y envía la petición. El endpoint tarda varios minutos en quedar listo.",
+     "tips": [
+      "**Ejercicio final.** En grupos de dos: ¿qué dato de su área sirve para un modelo como los de este track? ¿Quién usaría la predicción y qué haría con ella?",
+      "Si su workspace no soporta Model Serving, el ejercicio de discusión sigue valiendo: el código queda listo para cuando lo tengan."
+     ],
+     "warningNote": "Model Serving no está disponible en Databricks Free Edition y el primer arranque de un endpoint serverless puede tardar entre 5 y 10 minutos.",
+     "stepNumber": 8
+    }
+   ],
+   "faq": [
+    {
+     "question": "Genie Code no encuentra mis tablas",
+     "answer": "Escriban la ruta completa en el prompt, por ejemplo `taller_genie.ciencia_datos.polizas`, y verifiquen en Catalog que el esquema existe. Si usan otro catálogo, cámbienlo en el campo Catálogo de esta app y los prompts se actualizan."
+    },
+    {
+     "question": "Mis métricas no coinciden con las de la guía",
+     "answer": "Los rangos de la guía suponen el mismo split por fecha y las variables del prompt. Si Genie Code usó otro modelo o otras variables, el resultado cambia un poco. Fuera de los rangos casi siempre hay una fuga de datos o un split aleatorio en una serie de tiempo."
+    },
+    {
+     "question": "Falla el registro del modelo en Unity Catalog",
+     "answer": "Verifiquen que tienen permiso `CREATE MODEL` en el esquema y ejecuten `mlflow.set_registry_uri('databricks-uc')` antes de registrar."
+    },
+    {
+     "question": "El cómputo serverless no tiene una librería",
+     "answer": "Instálenla con `%pip install xgboost` en la primera celda, o pídanle a Genie Code que use scikit-learn."
+    },
+    {
+     "question": "Genie Code se equivocó en el código",
+     "answer": "Peguen el error en el chat del asistente y pídanle que lo corrija. Es la forma normal de trabajar con él."
+    }
+   ]
+  },
+  {
+   "id": "datos-bi",
+   "numero": 2,
+   "title": "Analista de Datos/BI e Ingeniero de Datos",
+   "subtitle": "De una tabla cruda a métricas gobernadas con Genie Code",
+   "description": "Ustedes no empiezan de cero: reciben una tabla cruda de siniestros con los problemas que traen los sistemas de origen. Con Genie Code la limpian hasta una capa plata, la agregan en una capa oro, definen metric views y documentan todo para que otros lo encuentren y lo usen.",
+   "icon": "🛠️",
+   "color": "#D97706",
+   "herramienta": "Genie Code",
+   "notebook": "notebooks/02_inicializar_track2_ingenieria_bi.py",
+   "esquemas": [
+    "bronce",
+    "plata",
+    "oro"
+   ],
+   "estimatedMinutes": 70,
+   "participantCount": 0,
+   "steps": [
+    {
+     "id": "bi-0",
+     "title": "Preparen sus datos",
+     "tool": "Notebook",
+     "minutes": 5,
+     "description": "Creen la tabla cruda con un notebook. No tienen que escribir código: solo lo ejecutan.\n\n1. En el menú lateral, **Workspace > Create > Git folder**, con la URL del repositorio del taller.\n2. Abran `notebooks/02_inicializar_track2_ingenieria_bi`.\n3. Conecten el cómputo **Serverless** (arriba a la derecha) y pulsen **Run all**. Tarda 1 minuto.\n4. La última parte imprime `OK`. Si dice `ERROR`, ejecuten el notebook completo otra vez: es seguro repetirlo.\n5. Creen un notebook nuevo para el resto del track y abran **Genie Code** (el panel del asistente a la derecha, o `Cmd/Ctrl + I` en una celda).",
+     "prompt": null,
+     "expectedOutput": "La tabla `{catalogo}.bronce.siniestros_raw` con 16.754 filas y 17 columnas, todas de tipo texto, y los esquemas vacíos `plata` y `oro`.",
+     "tips": [
+      "Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.",
+      "Esta tabla es el export de tres sistemas de origen (`sistema_legacy`, `portal_aliados` y `app_movil`), y trae los problemas a propósito."
+     ],
+     "warningNote": null,
+     "stepNumber": 0
+    },
+    {
+     "id": "bi-1",
+     "title": "Perfilen la tabla cruda",
+     "tool": "Genie Code",
+     "minutes": 7,
+     "description": "Antes de limpiar hay que saber qué está roto. Pídanle a Genie Code un perfil que encuentre los problemas y los cuente.",
+     "prompt": "Haz un perfil de calidad de la tabla {catalogo}.bronce.siniestros_raw. Todas las columnas son texto:\n\n1. Filas, valores nulos y valores distintos por columna\n2. Valores distintos de ramo, estado, ciudad y marca_antifraude. Dime cuáles son el mismo valor escrito de varias formas (mayúsculas, espacios, tildes) y cuántos valores distintos quedarían al normalizarlos\n3. Formatos que aparecen en fecha_ocurrencia, fecha_reporte, fecha_cierre y fecha_carga, con un ejemplo de cada uno\n4. Formatos que aparecen en monto_reclamado y monto_pagado, y qué textos representan un valor nulo\n5. Cuántos id_siniestro aparecen más de una vez, y de esos cuántos son filas idénticas y cuántos difieren en fecha_carga o en sistema_origen\n6. Cuántos poliza_id no tienen el formato P más seis dígitos, y cuántos siniestros tienen una fecha de cierre anterior a la de ocurrencia\nPresenta un resumen con una fila por problema y su conteo.",
+     "expectedOutput": "16.754 filas y 16.035 id_siniestro distintos. Ramo, estado y ciudad pasan de 16, 16 y 78 valores distintos a 4, 4 y 24 al normalizar. Fechas en tres formatos y montos en tres formatos. 66 siniestros con poliza_id SIN-POLIZA, 101 con fecha de cierre anterior a la de ocurrencia, 379 filas duplicadas exactas y 340 reenvíos del mismo siniestro con otra fecha_carga (y a veces otro sistema_origen).",
+     "tips": [
+      "Los textos que representan un nulo en los montos incluyen `-`, `N/A` y `NULL`, además del nulo real.",
+      "Hay poliza_id escritos con minúscula (`p000010`). No son errores de fondo, solo de forma: se normalizan con mayúscula.",
+      "Guarden el resumen: es la lista de verificación de los pasos siguientes."
+     ],
+     "warningNote": null,
+     "stepNumber": 1
+    },
+    {
+     "id": "bi-2",
+     "title": "De bronce a plata: normalizar y tipar",
+     "tool": "Genie Code",
+     "minutes": 10,
+     "description": "Conviertan los textos en tipos reales y unifique los valores. Cada transformación tiene un conteo que pueden comprobar.",
+     "prompt": "Crea una vista temporal con la limpieza de {catalogo}.bronce.siniestros_raw, usando PySpark o SQL:\n\n1. Texto: aplica trim a todas las columnas. Convierte ramo, estado y ciudad a su forma canónica: ramo y estado con la primera letra mayúscula y el resto en minúscula y con tildes correctas (por ejemplo En revisión), y ciudad con nombre propio y tildes (por ejemplo Bogotá, Medellín, Chía)\n2. Fechas: convierte fecha_ocurrencia, fecha_reporte, fecha_cierre y fecha_carga a tipo DATE. Los formatos son yyyy-MM-dd, dd/MM/yyyy y dd-MMM-yyyy con el mes abreviado en español (ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic)\n3. Montos: convierte monto_reclamado y monto_pagado a BIGINT. Los formatos son 1234000, $ 1.234.000 y $1.234.000,00. Los textos -, N/A y NULL son nulos\n4. marca_antifraude: normaliza N, false y 0 a false, y S, true y 1 a true, y deja el resto en nulo\n5. poliza_id: en mayúscula y sin espacios\n6. Muéstrame, para cada columna transformada, cuántos valores quedaron nulos antes y después de convertir, para comprobar que no perdimos datos",
+     "expectedOutput": "Ramo, estado y ciudad quedan con 4, 4 y 24 valores distintos. Ninguna fecha queda nula salvo fecha_cierre de los siniestros abiertos. monto_pagado queda nulo solo en los siniestros En revisión y monto_reclamado en 173 filas sin dato.",
+     "tips": [
+      "Si una conversión deja más nulos de los que el perfil encontró, el formato no estaba cubierto: pídanle a Genie Code que muestre las filas que fallaron.",
+      "Los montos con punto de miles y coma decimal deben limpiarse antes de convertir. El orden importa: primero quitar el punto de miles y la coma con ceros, y después convertir."
+     ],
+     "warningNote": null,
+     "stepNumber": 2
+    },
+    {
+     "id": "bi-3",
+     "title": "Deduplicar, poner en cuarentena y guardar la plata",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "description": "Una tabla plata no debe tener duplicados ni filas imposibles. Las filas rechazadas no se borran: van a una tabla de cuarentena para que alguien las revise.",
+     "prompt": "Con la limpieza del paso anterior, termina la capa plata:\n\n1. Deduplica por id_siniestro conservando la fila con fecha_carga más reciente\n2. Separa a cuarentena las filas con poliza_id igual a SIN-POLIZA o con fecha_cierre anterior a fecha_ocurrencia, y agrega una columna motivo_cuarentena con el texto del problema\n3. Guarda las filas válidas en {catalogo}.plata.siniestros con las columnas ya tipadas y las columnas fecha_carga y sistema_origen, y las de cuarentena en {catalogo}.plata.siniestros_cuarentena\n4. Valida: conteo total antes y después, filas por estado y por ramo, y comprueba que no haya id_siniestro repetidos\n5. Agrega una verificación (assert) por cada regla para que el notebook falle si alguna se rompe",
+     "expectedOutput": "16.035 siniestros únicos, de los cuales 166 van a cuarentena (101 con cierre imposible más 66 sin póliza, con una fila en ambos) y 15.869 quedan en plata. Por estado: Pagado 9.979, Rechazado 3.310, En revisión 1.461 y Cerrado sin pago 1.119. Por ramo: Salud 7.660, Autos 4.843, Hogar 2.244 y Vida 1.122.",
+     "tips": [
+      "Guardar la cuarentena es lo que distingue una limpieza de un descarte: el equipo dueño del sistema de origen puede corregir esos datos.",
+      "Si plata no queda en 15.869, comparen primero el conteo de la cuarentena (166) y después busquen id_siniestro repetidos."
+     ],
+     "warningNote": null,
+     "stepNumber": 3
+    },
+    {
+     "id": "bi-4",
+     "title": "De plata a oro: agregaciones",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "description": "Construyan las tablas que consumen los analistas: ya agregadas, con nombres de negocio y listas para un dashboard o para Genie.",
+     "prompt": "A partir de {catalogo}.plata.siniestros crea tres tablas Delta en {catalogo}.oro:\n\n1. siniestros_mensual: una fila por mes de fecha_reporte, ramo y ciudad, con numero_siniestros, monto_reclamado_cop, monto_pagado_cop, siniestros_pagados, siniestros_rechazados y dias_promedio_resolucion (de fecha_reporte a fecha_cierre)\n2. desempeno_por_ramo: una fila por ramo y tipo_siniestro, con numero_siniestros, monto_reclamado_promedio, monto_pagado_promedio, tasa_pago (pagados sobre los que ya tienen decisión: Pagado, Rechazado y Cerrado sin pago) y dias_promedio_resolucion\n3. alertas_antifraude: una fila por ciudad con los siniestros con marca_antifraude verdadera, su porcentaje sobre el total de la ciudad y el monto reclamado\nEscribe cada tabla con CREATE OR REPLACE TABLE y comentarios de tabla y de columna, y comprueba que la suma de numero_siniestros de siniestros_mensual sea igual al total de plata",
+     "expectedOutput": "Tres tablas en `{catalogo}.oro`. La suma de numero_siniestros de siniestros_mensual es 15.869. La tasa de pago de toda la plata, sobre los siniestros con decisión, es 69,3%. El monto pagado total es $52.918.373.000 y el reclamado $101.900.111.000.",
+     "tips": [
+      "Definan tasa_pago una sola vez y úsenla igual en todas las tablas. Es la misma discusión del paso de metric views.",
+      "Los siniestros En revisión no tienen monto pagado ni días de resolución: no entran en esos promedios."
+     ],
+     "warningNote": null,
+     "stepNumber": 4
+    },
+    {
+     "id": "bi-5",
+     "title": "Metric views: una definición para todos",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "description": "Una metric view guarda la definición de cada medida en Unity Catalog. Así, un dashboard, un notebook y Genie One calculan lo mismo.",
+     "prompt": "Crea una metric view {catalogo}.oro.mv_siniestros sobre {catalogo}.plata.siniestros con YAML:\n\nDimensiones: ramo, tipo_siniestro, ciudad, canal_reporte, estado, mes_reporte (mes de fecha_reporte) y sistema_origen\nMedidas:\n- siniestros: conteo de id_siniestro\n- monto_reclamado: suma de monto_reclamado\n- monto_pagado: suma de monto_pagado\n- tasa_pago: siniestros Pagados dividido entre los que ya tienen decisión (Pagado, Rechazado y Cerrado sin pago)\n- ticket_pagado_promedio: monto pagado dividido entre los siniestros Pagados\n- dias_resolucion_promedio: promedio de días entre fecha_reporte y fecha_cierre\nDespués escribe cuatro consultas con MEASURE() que usen distintas dimensiones y muéstrame los resultados",
+     "expectedOutput": "Una metric view con seis medidas. MEASURE(siniestros) da 15.869 sin filtros y MEASURE(tasa_pago) da 69,3%. Por ramo, Salud tiene el mayor número de siniestros (7.660).",
+     "tips": [
+      "Con la medida en la metric view, cualquier agrupación da una tasa de pago correcta. En una tabla agregada, promediar tasas de varios grupos da un resultado incorrecto.",
+      "Si MEASURE() falla, revisen que el cómputo sea serverless o un SQL warehouse reciente."
+     ],
+     "warningNote": "Las metric views pueden no estar disponibles en Databricks Free Edition ni en workspaces sin la función habilitada. Si no se pueden crear, pidan a Genie Code que deje el YAML en un notebook y sigan con la documentación.",
+     "stepNumber": 5
+    },
+    {
+     "id": "bi-6",
+     "title": "Documentación: comentarios y páginas de wiki",
+     "tool": "Genie Code",
+     "minutes": 7,
+     "description": "Lo que construyeron solo vale si otras personas lo encuentran y lo entienden. Genie One y los dashboards leen los comentarios de Unity Catalog, y el equipo lee la wiki.",
+     "prompt": "Documenta lo que construimos en {catalogo}.plata y {catalogo}.oro:\n\n1. Agrega comentarios de tabla y de columna en Unity Catalog para cada tabla y vista, en español y pensados para que un analista de negocio entienda qué significa cada dato. Indica unidades (pesos colombianos), cómo se calcula cada medida y qué significa un valor nulo\n2. Etiqueta cada tabla con tags de Unity Catalog: capa (plata u oro), dominio (siniestros) y calidad (certificada o en revisión)\n3. Genera una página de wiki en Markdown por tabla, en una carpeta wiki/ de este proyecto, con: propósito, de dónde viene, columnas con su descripción, reglas de calidad aplicadas, un ejemplo de consulta y quién es el dueño\n4. Genera wiki/index.md con un listado de las páginas y un diagrama Mermaid del flujo bronce, plata y oro\n5. Genera wiki/glosario.md con las definiciones de tasa de pago, siniestro abierto, siniestro en cuarentena y reenvío",
+     "expectedOutput": "Comentarios en todas las columnas de plata y oro, una página Markdown por tabla, un índice con un diagrama Mermaid del flujo y un glosario con la definición de tasa de pago como la de las metric views.",
+     "tips": [
+      "**Ejercicio.** Elijan una página y revisen si un analista nuevo podría usar la tabla sin preguntarle a nadie. Anoten lo que falta.",
+      "Estos comentarios son los que lee el track 3: cuanto mejor los escriban, mejor responden Genie One y los dashboards."
+     ],
+     "warningNote": null,
+     "stepNumber": 6
+    },
+    {
+     "id": "bi-7",
+     "title": "Un pipeline declarativo con expectativas de calidad",
+     "tool": "Genie Code",
+     "minutes": 8,
+     "bonus": true,
+     "description": "Lo que hicieron en notebooks se convierte en un pipeline que se programa y vigila solo. Las expectativas sustituyen a los assert.",
+     "prompt": "Convierte la limpieza de bronce a plata de este track en un pipeline de Lakeflow Spark Declarative Pipelines con SQL:\n\n1. Una tabla streaming o materialized view de bronce que lea {catalogo}.bronce.siniestros_raw\n2. Una tabla plata con la misma limpieza y deduplicación por id_siniestro\n3. Expectativas de calidad con CONSTRAINT ... EXPECT: poliza_id distinto de SIN-POLIZA con ON VIOLATION DROP ROW, y fecha_cierre mayor o igual a fecha_ocurrencia con ON VIOLATION DROP ROW. Agrega también una expectativa que solo registre (sin descartar) si monto_reclamado es nulo\n4. Una tabla oro con siniestros por ramo y mes\n5. Muéstrame la estructura de carpetas del pipeline y cómo ejecutarlo desde el editor de pipelines",
+     "expectedOutput": "Archivos SQL del pipeline y un grafo con bronce, plata y oro. En la plata, el panel de calidad muestra 66 filas descartadas por poliza_id y 101 por fechas, con una fila en ambas, y 173 registros con monto_reclamado nulo marcados sin descartar.",
+     "tips": [
+      "Pueden probar el pipeline en modo de desarrollo para iterar rápido. En producción se programa como un job."
+     ],
+     "warningNote": "Los pipelines declarativos no están en todos los planes de Databricks Free Edition. Si no los ven, usen el paso para el diseño y sigan con el cierre.",
+     "stepNumber": 7
+    },
+    {
+     "id": "bi-8",
+     "title": "Programar el flujo como un Job",
+     "tool": "Genie Code",
+     "minutes": 6,
+     "bonus": true,
+     "description": "El último paso es que corra solo. Pídanle a Genie Code la definición del job.",
+     "prompt": "Genera la definición de un Lakeflow Job con Declarative Automation Bundles (databricks.yml) que ejecute en este orden:\n\n1. El notebook de limpieza a plata\n2. El notebook de construcción de las tablas oro\n3. Una tarea de validación que falle si el conteo de plata es distinto de la suma de siniestros_mensual\ncon cómputo serverless, ejecución diaria a las 6:00 de Bogotá y una alerta por correo si falla. Explícame cómo validarlo y desplegarlo con el CLI de Databricks",
+     "expectedOutput": "Un `databricks.yml` con un job de tres tareas encadenadas y un horario. Con `databricks bundle validate` pasa sin errores.",
+     "tips": [
+      "**Ejercicio final.** En grupos de dos: ¿qué tabla de su trabajo pasaría por este mismo camino? ¿Quién sería su dueño y qué comentarios necesitaría?"
+     ],
+     "warningNote": null,
+     "stepNumber": 8
+    }
+   ],
+   "faq": [
+    {
+     "question": "Genie Code no encuentra la tabla cruda",
+     "answer": "Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe. Si usan otro catálogo, cámbienlo en el campo Catálogo de esta app y los prompts se actualizan."
+    },
+    {
+     "question": "Mis conteos no coinciden con los de la guía",
+     "answer": "Casi siempre hay una conversión que dejó nulos o una regla de cuarentena distinta. Pídanle a Genie Code que muestre las filas que cambiaron entre el paso anterior y este, y comparen con la lista del perfil."
+    },
+    {
+     "question": "Un formato de fecha o de monto no se convierte",
+     "answer": "Pidan a Genie Code las filas donde la conversión da nulo y el texto original. Los tres formatos de fecha y de monto están descritos en el prompt del paso 2."
+    },
+    {
+     "question": "No puedo crear metric views ni pipelines",
+     "answer": "Dependen del plan y del workspace. Pidan a Genie Code que escriba el código igual: queda en el notebook para cuando lo tengan, y la capa oro con comentarios sigue sirviendo."
+    },
+    {
+     "question": "Genie Code se equivocó en el código",
+     "answer": "Peguen el error en el chat del asistente y pídanle que lo corrija. Es la forma normal de trabajar con él."
+    }
+   ]
+  },
+  {
+   "id": "analista-negocio",
+   "numero": 3,
+   "title": "Analista de Negocio",
+   "subtitle": "Pregúntenle a sus datos en lenguaje natural con Genie One",
+   "description": "Ustedes consumen datos, no los construyen. Con Genie One exploran las tablas, hacen preguntas de Comercial, Siniestros, Mercadeo y Talento Humano, validan las respuestas, le enseñan a Genie cómo habla su equipo con memoria y skills, y programan un resumen que llega solo.",
+   "icon": "💬",
+   "color": "#0E7C86",
+   "herramienta": "Genie One",
+   "notebook": "notebooks/03_inicializar_track3_negocio.py",
+   "esquemas": [
+    "negocio"
+   ],
+   "estimatedMinutes": 70,
+   "participantCount": 0,
+   "steps": [
+    {
+     "id": "neg-0",
+     "title": "Preparen sus datos",
+     "tool": "Notebook",
+     "minutes": 5,
+     "description": "Creen las siete tablas del esquema `negocio` con un notebook. No tienen que escribir código: solo lo ejecutan.\n\n1. En el menú lateral, **Workspace > Create > Git folder**, con la URL del repositorio del taller.\n2. Abran `notebooks/03_inicializar_track3_negocio`.\n3. Conecten el cómputo **Serverless** (arriba a la derecha) y pulsen **Run all**. Tarda 1 minuto.\n4. La última parte imprime siete líneas `OK`. Si alguna dice `ERROR`, ejecuten el notebook completo otra vez: es seguro repetirlo.",
+     "prompt": null,
+     "expectedOutput": "Siete tablas en `{catalogo}.negocio`: polizas (14.000 filas), siniestros (16.035), campanas_mercadeo (150), asesores (420), capacitaciones (4.336), productos (22) y sucursales (48).",
+     "tips": [
+      "Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.",
+      "Si no pueden crear catálogos, usen uno donde tengan permiso de crear esquemas y escriban su nombre en el widget."
+     ],
+     "warningNote": null,
+     "stepNumber": 0
+    },
+    {
+     "id": "neg-1",
+     "title": "Exploren los datos antes de preguntar",
+     "tool": "Genie One",
+     "minutes": 8,
+     "description": "Antes de preguntar, miren qué hay.\n\n1. Abran **Genie One** en el menú lateral y entren a **Explorar datos** (Discover, según su versión). Busquen `negocio`.\n2. Abran la tabla `siniestros` y revisen la pestaña **Columns**. Cada columna tiene un comentario en español que Genie usa para interpretar los valores.\n3. Lean tres comentarios: `estado` y `monto_pagado_cop` de `siniestros`, y `asesor_id` de `polizas`.\n\nDespués le piden a Genie que les explique el esquema, con el prompt de abajo.",
+     "prompt": "Cuéntame qué tablas hay en el esquema {catalogo}.negocio, qué contiene cada una y cómo se relacionan entre sí. Dame una tabla con el nombre, qué representa una fila y las llaves para unirla con las demás.",
+     "expectedOutput": "Siete tablas. Las llaves principales son poliza_id (polizas y siniestros), asesor_id (polizas, asesores y capacitaciones), producto_id y sucursal_id. campanas_mercadeo no se une con ninguna: es una tabla independiente.",
+     "tips": [
+      "**Ejercicio 1.** Elijan dos columnas que les sirvan para un informe de su área y anótenlas. Las comparamos entre todos.",
+      "Si Genie no encuentra el esquema, agreguen al final de la pregunta: *Usa las tablas de {catalogo}.negocio*."
+     ],
+     "warningNote": null,
+     "stepNumber": 1
+    },
+    {
+     "id": "neg-2",
+     "title": "Siete preguntas para arrancar",
+     "tool": "Genie One",
+     "minutes": 15,
+     "description": "Elijan al menos cuatro, una de cada área, y hagan las demás si les sobra tiempo. Copien cada pregunta, lean la respuesta y lean también la sección donde Genie explica cómo contó.\n\nLos números de **Esperado** salen del notebook, que es determinista: si hicieron lo mismo, ven lo mismo.",
+     "prompt": null,
+     "prompts": [
+      {
+       "etiqueta": "Comercial 1",
+       "texto": "¿Cuántas pólizas se vendieron por ramo y cuál es la prima anual promedio de cada ramo? Muéstrame una tabla.",
+       "esperado": "Autos 4.213 pólizas con prima promedio de $1.783.003. Hogar 2.493 y $920.241. Salud 4.224 y $3.147.631. Vida 3.070 y $944.519. Total 14.000."
+      },
+      {
+       "etiqueta": "Comercial 2",
+       "texto": "¿Qué canal de venta tiene el mayor porcentaje de pólizas canceladas? Muéstrame el porcentaje de cada canal.",
+       "esperado": "Digital 23,9%, Línea telefónica 17,2%, Aliado 11,3%, Bancaseguros 9,5% y Asesor 6,2%. En total se canceló el 12,5% de las pólizas."
+      },
+      {
+       "etiqueta": "Siniestros 1",
+       "texto": "¿Cuántos siniestros hay por estado y cuál es el tiempo promedio de resolución en días por ramo?",
+       "esperado": "Pagado 10.089, Rechazado 3.352, En revisión 1.465 y Cerrado sin pago 1.129. Días promedio: Vida 33,8, Autos 22,6, Hogar 16,3 y Salud 5,0. Los siniestros En revisión no tienen días de resolución."
+      },
+      {
+       "etiqueta": "Siniestros 2",
+       "texto": "¿En qué región se demoran más en resolver los siniestros? Muéstrame el promedio de días de cada región.",
+       "esperado": "Caribe 17,1 días, Bogotá y Cundinamarca 14,9, Santander 13,9, Valle del Cauca 13,1, Eje Cafetero 12,9 y Antioquia 12,1. La región sale de unir polizas, siniestros y sucursales."
+      },
+      {
+       "etiqueta": "Mercadeo",
+       "texto": "¿Qué canal de campaña tiene el menor costo por póliza vendida? Calcula la inversión total dividida entre las pólizas vendidas de cada canal.",
+       "esperado": "WhatsApp $117.567, Correo electrónico $208.250, SMS $212.190, Línea telefónica $281.836, Alianza $377.274 y Redes sociales $525.678."
+      },
+      {
+       "etiqueta": "Talento Humano",
+       "texto": "¿Cuál es el porcentaje de aprobación de los cursos por modalidad, sobre los cursos finalizados?",
+       "esperado": "Presencial 93,3%, Híbrido 86,8% y Virtual 77,9%, sobre 3.290 cursos finalizados."
+      },
+      {
+       "etiqueta": "Cruce de áreas",
+       "texto": "¿Los asesores certificados en ventas consultivas venden más pólizas que los no certificados? Dame el promedio de pólizas vendidas por asesor, contando también a los asesores que no vendieron ninguna.",
+       "esperado": "Los 191 asesores certificados venden 16,77 pólizas en promedio y los 229 no certificados 8,71. Si Genie no cuenta a los asesores sin ventas, los promedios suben y la diferencia cambia."
+      }
+     ],
+     "expectedOutput": null,
+     "tips": [
+      "Si no tienen una pregunta a la mano, traigan una real de su trabajo y háganla sin indicar la tabla.",
+      "Cuatro técnicas que funcionan con cualquier pregunta: estructúrenla en partes (qué quieren saber, a quiénes aplica y cómo la quieren ver), itérenla con pedidos cortos (\"ahora solo 2026\", \"muéstralo en barras\"), corríjanla con la respuesta misma (\"eso cuenta pólizas, quiero clientes\") y pídanle que explique cómo contó.",
+      "Una pregunta vaga y una específica, para comparar. Vaga: *Dame los siniestros*. Específica: *¿Cuántos siniestros de Autos se pagaron en 2026 y cuál fue el monto pagado promedio, por tipo de siniestro?*"
+     ],
+     "warningNote": null,
+     "stepNumber": 2
+    },
+    {
+     "id": "neg-3",
+     "title": "Validen una respuesta antes de usarla",
+     "tool": "Genie One",
+     "minutes": 8,
+     "description": "Una respuesta rápida puede ser incorrecta. Antes de usar un número, lean cómo se contó, revisen si cuenta filas o personas, revisen los valores especiales y contrasten con una cifra que ya conozcan.\n\n**Ejercicio 2.** Hagan la primera pregunta. Si Genie cuenta una sola de las escrituras del resultado, responde 248 y la cifra correcta es **318**. Encuentren si les pasó con los pasos de abajo.",
+     "prompt": null,
+     "prompts": [
+      {
+       "etiqueta": "Pregunta",
+       "texto": "¿Cuántos asesores no aprobaron alguno de sus cursos?",
+       "esperado": "318 asesores. Si Genie filtra solo una de las dos escrituras del resultado, obtiene 248 o 161."
+      },
+      {
+       "etiqueta": "Paso 1",
+       "texto": "¿Qué valores distintos tiene el campo resultado de capacitaciones y cuántas matrículas tiene cada uno?",
+       "esperado": "Aparecen Aprobado, No aprobado y No Aprobado. Las dos últimas son el mismo resultado escrito de dos formas."
+      },
+      {
+       "etiqueta": "Paso 2",
+       "texto": "Cuenta No aprobado y No Aprobado como el mismo valor y vuelve a calcular cuántos asesores no aprobaron alguno de sus cursos.",
+       "esperado": "318 asesores."
+      },
+      {
+       "etiqueta": "Ejercicio 3",
+       "texto": "¿Cuál es la tasa de pago de los siniestros?",
+       "esperado": "Hay tres respuestas defendibles: 69,2% (pagados sobre los que ya tienen decisión: Pagado, Rechazado y Cerrado sin pago), 75,1% (pagados sobre pagados más rechazados) y 62,9% (pagados sobre todos, incluidos los que están En revisión). Pidan a Genie que diga cuál usó."
+      }
+     ],
+     "expectedOutput": null,
+     "tips": [
+      "Si en el ejercicio 2 Genie filtró por una sola escritura, dejó fuera a 70 asesores (248 contra 318). Las formas en que un dato real llega sucio se encuentran leyendo cómo se contó.",
+      "El ejercicio 3 no tiene una respuesta única. Decidan entre todos qué definición usa su equipo y úsenla en el paso siguiente."
+     ],
+     "warningNote": null,
+     "stepNumber": 3
+    },
+    {
+     "id": "neg-4",
+     "title": "Memoria: enséñenle cómo habla su equipo",
+     "tool": "Genie One",
+     "minutes": 7,
+     "description": "Genie One puede guardar datos que ustedes le piden recordar y usarlos en conversaciones futuras. Las memorias son privadas, de cada persona. Cada respuesta cita la memoria que usó, y con el pulgar arriba o abajo le dicen si les sirvió. Si una memoria quedó vieja, piden actualizarla o borrarla en el mismo chat.\n\nDíganle la definición que acordaron en el paso anterior y repitan la pregunta del ejercicio 3 sin explicar nada.",
+     "prompt": null,
+     "prompts": [
+      {
+       "etiqueta": "Memoria 1",
+       "texto": "Recuerda que cuando digo \"tasa de pago\" me refiero a los siniestros Pagados sobre los siniestros con decisión (Pagado, Rechazado y Cerrado sin pago), sin contar los que están En revisión. Recuerda también que \"No aprobado\" y \"No Aprobado\" significan lo mismo.",
+       "esperado": "Genie confirma que guardó la memoria."
+      },
+      {
+       "etiqueta": "Memoria 2",
+       "texto": "Recuerda que prefiero ver los montos en millones de pesos con un decimal y las tablas ordenadas de mayor a menor.",
+       "esperado": "Genie confirma que guardó la memoria."
+      },
+      {
+       "etiqueta": "Prueba",
+       "texto": "¿Cuál es la tasa de pago de los siniestros por ramo?",
+       "esperado": "Genie usa la definición guardada, cita la memoria y entrega 69,2% en total. Los montos que muestre aparecen en millones."
+      }
+     ],
+     "expectedOutput": null,
+     "tips": [
+      "**Ejercicio 4.** Definan dos memorias propias: un término de su equipo y una forma preferida de ver los resultados. Repitan una pregunta anterior sin explicar nada y comparen."
+     ],
+     "warningNote": null,
+     "stepNumber": 4
+    },
+    {
+     "id": "neg-5",
+     "title": "Skill: un informe en Google Docs enviado por Gmail",
+     "tool": "Genie One",
+     "minutes": 15,
+     "description": "Una skill es un conjunto de instrucciones, escritas en lenguaje natural, para una tarea que ustedes repiten. Genie la carga cuando su pedido la necesita, o ustedes la invocan escribiendo `/` y su nombre. Pueden tener hasta 50 skills activas.\n\nEsta skill usa dos **conectores**, integraciones MCP con otras aplicaciones: crea un Google Doc con el resultado de una consulta, lo comparte y envía el enlace por correo.\n\n1. Abran **Customizations**, pestaña **Connectors** (o el botón **+** del chat), habiliten **Gmail** y **Google Drive** y autoricen con su cuenta de Google. Cada uno aparece con una marca verde cuando queda conectado.\n2. Pídanle a Genie que cree la skill, con el primer prompt.\n3. Pruébenla con `/` usando el resultado de una pregunta anterior y su propio correo como destinatario.",
+     "prompt": null,
+     "prompts": [
+      {
+       "etiqueta": "Crear la skill",
+       "texto": "Crea un skill llamado informe-doc-correo que genere un Google Doc con resultados SQL, lo comparta con un destinatario y envíe el link del doc por Gmail. Inputs: título, email, contenido. Tools: google_file_create, gmail_send_email",
+       "esperado": "Genie crea la skill y la muestra en Customizations con sus instrucciones, que pueden editar en lenguaje natural."
+      },
+      {
+       "etiqueta": "Probar la skill",
+       "texto": "/informe-doc-correo Toma la tasa de pago de los siniestros por ramo, con la definición que te pedí recordar, y envíala a mi correo con el título \"Tasa de pago por ramo\".",
+       "esperado": "Llega un correo con el enlace a un Google Doc que contiene la tabla de tasa de pago por ramo."
+      }
+     ],
+     "expectedOutput": null,
+     "tips": [
+      "**Ejercicio 5.** En grupos de dos, creen la skill, pruébenla con el resultado de una consulta del ejercicio anterior y ajústenla hasta que el documento y el correo lleguen como los usarían en su trabajo.",
+      "Si no ven la opción de conectores, el administrador del workspace debe activarla. Si su cuenta de correo es corporativa de Microsoft, usen una cuenta personal de Gmail o sigan la demostración del facilitador."
+     ],
+     "warningNote": "Los conectores dependen de la interfaz web y de que el administrador los haya activado. Pruébenlos antes de la sesión con la misma cuenta que van a usar.",
+     "stepNumber": 5
+    },
+    {
+     "id": "neg-6",
+     "title": "Tarea programada: el resumen que llega solo",
+     "tool": "Genie One",
+     "minutes": 8,
+     "description": "Una tarea programada ejecuta una pregunta a la hora que ustedes definan y publica el resultado en un chat.\n\n1. Descríbanla con el primer prompt. Genie puede preguntarles la hora o la zona horaria y crea la tarea. También pueden crearla a mano, con título, instrucciones y horario.\n2. Pruébenla con **Run now**, sin esperar al lunes. Cada corrida queda en un chat que pueden abrir.\n3. Creen una segunda tarea que use la skill del paso anterior y revisen el correo que les llega.",
+     "prompt": null,
+     "prompts": [
+      {
+       "etiqueta": "Tarea 1",
+       "texto": "Todos los lunes a las 8:00 envíame la tasa de pago de los siniestros por ramo, con la definición que te pedí recordar.",
+       "esperado": "Genie crea la tarea. Con Run now aparece un chat con la tabla de tasa de pago por ramo."
+      },
+      {
+       "etiqueta": "Tarea 2",
+       "texto": "Todos los lunes a las 8:00 usa el skill informe-doc-correo para enviarme a mi correo un Google Doc con el porcentaje de pólizas canceladas por canal de venta.",
+       "esperado": "Con Run now llega un correo con el enlace al documento."
+      }
+     ],
+     "expectedOutput": null,
+     "tips": [
+      "Los datos del taller terminan el 30 de noviembre de 2026, por eso las preguntas de las tareas no dependen de la fecha de ejecución."
+     ],
+     "warningNote": null,
+     "stepNumber": 6
+    },
+    {
+     "id": "neg-7",
+     "title": "Datos sensibles y sus propias preguntas",
+     "tool": "Genie One",
+     "minutes": 5,
+     "bonus": true,
+     "description": "Genie One no abre datos nuevos: respeta los permisos de Unity Catalog de cada usuario. Si ustedes tienen acceso a una columna, Genie también responde sobre ella.\n\nLa tabla `siniestros` trae `marca_antifraude`, un dato sensible. Hagan la pregunta de abajo y piensen quién de su equipo debería ver ese resultado.",
+     "prompt": "¿Cuántos siniestros tienen marca antifraude Sí, por canal de reporte y por ramo? Muéstrame una tabla.",
+     "expectedOutput": "548 siniestros con marca antifraude Sí y 14.022 con No. Los 1.465 que están En revisión no tienen marca.",
+     "tips": [
+      "Si el equipo no necesita una columna sensible, se oculta con una vista o con una máscara de columna en Unity Catalog, y Genie la respeta de inmediato.",
+      "Cierren con una pregunta real de su trabajo. Guarden como skill la que más repitan y anoten lo que no funcionó, para ajustar comentarios y definiciones."
+     ],
+     "warningNote": null,
+     "stepNumber": 7
+    }
+   ],
+   "faq": [
+    {
+     "question": "Genie One no encuentra mis tablas",
+     "answer": "Agreguen al final de la pregunta: *Usa las tablas de {catalogo}.negocio*. Verifiquen en Catalog que el esquema existe y que ejecutaron el notebook completo."
+    },
+    {
+     "question": "Genie respondió distinto a la cifra de la guía",
+     "answer": "Genie no siempre responde igual. Pídanle que explique cómo contó y comparen la definición. Si usó otra definición razonable, esa diferencia es parte del ejercicio de validación."
+    },
+    {
+     "question": "No veo Customizations ni los conectores",
+     "answer": "El administrador del workspace debe activarlos. Mientras tanto, hagan el paso de memoria y de tareas y sigan la demostración del facilitador para la skill."
+    },
+    {
+     "question": "La skill no se invoca con /",
+     "answer": "Escriban `/` y esperen la lista. Si no aparece, revisen en Customizations que la skill quedó activa y que el nombre es exactamente el que le pidieron."
+    },
+    {
+     "question": "Una tarea programada no corrió",
+     "answer": "Ábranla y pulsen Run now. Cada corrida deja un chat con el resultado o con el error."
+    }
+   ]
+  }
+ ]
+}

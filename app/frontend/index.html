@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Taller Genie por perfiles</title>
+  <style>
+    :root {
+      --brand: #FF3621;
+      --ink: #0B2026;
+      --ink2: #4B5B61;
+      --ink3: #8A979C;
+      --bg: #FFFFFF;
+      --bg-soft: #F6F7F8;
+      --line: #E3E7E9;
+      --ok: #1B7A3E;
+      --radius: 12px;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; line-height: 1.5; }
+    code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .92em; background: var(--bg-soft); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+
+    .topbar { border-bottom: 1px solid var(--line); background: #FFF; position: sticky; top: 0; z-index: 10; }
+    .topbar-in { max-width: 1120px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    .brand { font-weight: 700; font-size: 17px; cursor: pointer; letter-spacing: -.01em; }
+    .brand b { color: var(--brand); }
+    .cat-box { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
+    .cat-box input { font: inherit; font-family: ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; width: 220px; color: var(--ink); }
+    .cat-box input:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
+
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
+    h1 { font-size: 32px; letter-spacing: -.02em; margin-bottom: 8px; }
+    .lead { color: var(--ink2); font-size: 16px; max-width: 760px; margin-bottom: 28px; }
+
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+    .card { border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; cursor: pointer; background: #FFF; transition: all .2s; display: flex; flex-direction: column; gap: 10px; border-top: 5px solid var(--c); }
+    .card:hover { box-shadow: 0 6px 24px rgba(11,32,38,.10); transform: translateY(-2px); }
+    .card .num { font-size: 12px; font-weight: 700; color: var(--c); letter-spacing: .06em; text-transform: uppercase; }
+    .card .ico { font-size: 34px; line-height: 1; }
+    .card h2 { font-size: 20px; letter-spacing: -.01em; }
+    .card .sub { color: var(--ink2); font-size: 14px; }
+    .card .desc { color: var(--ink2); font-size: 13.5px; }
+    .meta { display: flex; gap: 14px; font-size: 12px; color: var(--ink3); flex-wrap: wrap; margin-top: auto; padding-top: 6px; }
+    .tool { display: inline-block; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 20px; background: var(--bg-soft); border: 1px solid var(--line); color: var(--ink); width: fit-content; }
+    .bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+    .bar > i { display: block; height: 100%; background: var(--c); }
+
+    .panel { border: 1px solid var(--line); background: var(--bg-soft); border-radius: var(--radius); padding: 22px 24px; margin-top: 36px; }
+    .panel h3 { font-size: 17px; margin-bottom: 12px; }
+    .prep { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    @media (max-width: 900px) { .prep { grid-template-columns: 1fr; } }
+    .prep b { display: block; margin-bottom: 4px; font-size: 14px; }
+    .prep p { font-size: 13.5px; color: var(--ink2); }
+    .repo { margin-top: 14px; font-size: 13.5px; color: var(--ink2); }
+    .repo a { color: var(--ink); font-weight: 600; }
+
+    .thead { border-bottom: 1px solid var(--line); background: #FFF; }
+    .thead-in { max-width: 1120px; margin: 0 auto; padding: 16px 24px; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .ttitle { display: flex; align-items: center; gap: 14px; }
+    .ttitle .ico { font-size: 30px; }
+    .ttitle h2 { font-size: 21px; letter-spacing: -.01em; }
+    .ttitle .sub { font-size: 13.5px; color: var(--ink2); }
+    .btn-back { border: 1px solid var(--line); background: #FFF; border-radius: 20px; padding: 8px 16px; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; color: var(--ink2); }
+    .btn-back:hover { border-color: var(--ink); color: var(--ink); }
+
+    .ptop { display: flex; justify-content: space-between; font-size: 13px; color: var(--ink2); margin-bottom: 8px; }
+    .pills { display: flex; gap: 6px; margin: 16px 0 22px; overflow-x: auto; padding-bottom: 4px; }
+    .pill { min-width: 38px; height: 38px; border-radius: 10px; border: 2px solid var(--line); background: #FFF; color: var(--ink3); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; padding: 0 8px; }
+    .pill.opt { border-style: dashed; }
+    .pill.on { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 8%, #FFF); }
+    .pill.done { background: #E8F5E9; color: var(--ok); border-color: #C8E6C9; }
+
+    .step { border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; background: #FFF; }
+    .step.completed { border-color: #A5D6A7; background: #FAFFF9; }
+    .shead { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+    .snum { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; background: color-mix(in srgb, var(--c) 12%, #FFF); color: var(--c); }
+    .stitle { font-size: 18px; font-weight: 700; letter-spacing: -.01em; }
+    .stool { font-size: 12px; color: var(--ink3); margin-top: 2px; }
+    .chip { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; background: #FFF4D6; color: #8A5A00; margin-left: 8px; vertical-align: middle; }
+    .check { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--ink2); cursor: pointer; white-space: nowrap; }
+    .check input { accent-color: var(--ok); width: 17px; height: 17px; }
+    .sdesc { font-size: 14.5px; color: var(--ink2); line-height: 1.7; white-space: pre-line; margin-bottom: 16px; }
+
+    .plabel { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 6px; }
+    .plabel span { font-size: 11px; font-weight: 700; color: var(--ink3); text-transform: uppercase; letter-spacing: .06em; }
+    .btn-copy { background: var(--ink); color: #FFF; border: none; padding: 6px 14px; border-radius: 20px; cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+    .btn-copy:hover { background: #1F3A42; }
+    .btn-copy.copied { background: var(--ok); }
+    .pbox { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow-y: auto; }
+    .exp { background: #F1F8E9; border: 1px solid #DCEDC8; border-radius: 8px; padding: 10px 14px; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+    .exp b { color: var(--ok); font-size: 11px; text-transform: uppercase; letter-spacing: .06em; display: block; margin-bottom: 2px; }
+    .warn { background: #FFF8E1; border: 1px solid #FFE082; border-radius: 8px; padding: 12px 16px; margin: 0 0 16px; font-size: 13.5px; color: #8A5A00; }
+    .tips { margin-top: 16px; }
+    .tip { font-size: 13.5px; color: var(--ink2); padding-left: 14px; border-left: 3px solid var(--line); margin-bottom: 8px; }
+
+    .nav { display: flex; justify-content: space-between; margin-top: 20px; }
+    .btn-nav { padding: 12px 24px; border-radius: 24px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; border: 2px solid var(--line); background: #FFF; color: var(--ink2); }
+    .btn-nav:disabled { color: var(--ink3); cursor: default; }
+    .btn-next { background: var(--c); border-color: var(--c); color: #FFF; }
+    .btn-next:disabled { background: var(--line); border-color: var(--line); }
+
+    .faq { margin-top: 36px; }
+    .faq h3 { font-size: 18px; margin-bottom: 12px; }
+    .fitem { background: var(--bg-soft); border: 1px solid var(--line); border-radius: 10px; margin-bottom: 8px; }
+    .fq { width: 100%; text-align: left; padding: 14px 18px; background: transparent; border: none; cursor: pointer; display: flex; justify-content: space-between; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .fa { padding: 0 18px 14px; font-size: 13.5px; color: var(--ink2); display: none; }
+    .fitem.open .fa { display: block; }
+    .fitem.open .ftog { transform: rotate(45deg); }
+    .ftog { color: var(--ink3); font-size: 20px; transition: transform .2s; }
+
+    footer { text-align: center; font-size: 12.5px; color: var(--ink3); padding: 28px 24px 40px; border-top: 1px solid var(--line); }
+    footer a { color: var(--ink2); }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-in">
+      <div class="brand" onclick="irInicio()">Taller <b>Genie</b> por perfiles</div>
+      <label class="cat-box">Catálogo
+        <input id="catalogo" type="text" spellcheck="false" autocomplete="off" placeholder="taller_genie">
+      </label>
+    </div>
+  </div>
+  <div id="app"></div>
+  <footer>Datos 100% sintéticos de una aseguradora ficticia. <span id="foot-repo"></span></footer>
+
+<script>
+const $ = s => document.querySelector(s);
+const estado = { vista: 'inicio', app: null, tracks: [], track: null, paso: 0, hechos: new Set(), catalogo: 'taller_genie', prompts: [] };
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+function md(s) {
+  return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
+}
+function sub(s) { return (s || '').split('{catalogo}').join(estado.catalogo); }
+
+function cargarProgreso(id) { try { return new Set(JSON.parse(localStorage.getItem('tgp-' + id) || '[]')); } catch (e) { return new Set(); } }
+function guardarProgreso() { try { localStorage.setItem('tgp-' + estado.track.id, JSON.stringify([...estado.hechos])); } catch (e) {} }
+
+async function init() {
+  try { estado.catalogo = localStorage.getItem('tgp-catalogo') || estado.catalogo; } catch (e) {}
+  $('#catalogo').value = estado.catalogo;
+  $('#catalogo').addEventListener('input', e => {
+    const limpio = e.target.value.replace(/[^A-Za-z0-9_]/g, '');
+    estado.catalogo = limpio || 'taller_genie';
+    try { localStorage.setItem('tgp-catalogo', estado.catalogo); } catch (err) {}
+    render();
+  });
+  const [a, t] = await Promise.all([fetch('/api/app'), fetch('/api/tracks')]);
+  estado.app = await a.json();
+  estado.tracks = await t.json();
+  $('#foot-repo').innerHTML = `Repositorio: <a href="${esc(estado.app.repoUrl)}" target="_blank" rel="noopener">${esc(estado.app.repoUrl)}</a>`;
+  render();
+  const [id, n] = location.hash.slice(1).split('/');
+  if (id && estado.tracks.some(t => t.id === id)) { await abrirTrack(id); if (n) { estado.paso = Math.max(0, Math.min(estado.track.steps.length - 1, parseInt(n, 10) || 0)); render(); } }
+}
+
+async function abrirTrack(id) {
+  const r = await fetch('/api/tracks/' + id);
+  estado.track = await r.json();
+  estado.paso = 0;
+  estado.hechos = cargarProgreso(id);
+  estado.vista = 'track';
+  render();
+  window.scrollTo(0, 0);
+}
+function irInicio() { estado.vista = 'inicio'; estado.track = null; render(); window.scrollTo(0, 0); }
+function irPaso(i) { estado.paso = i; render(); document.querySelector('.step')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function alternar(id) { estado.hechos.has(id) ? estado.hechos.delete(id) : estado.hechos.add(id); guardarProgreso(); render(); }
+function copiar(i, btn) {
+  const txt = estado.prompts[i];
+  const listo = () => { btn.textContent = '✓ Copiado'; btn.classList.add('copied'); setTimeout(() => { btn.textContent = 'Copiar'; btn.classList.remove('copied'); }, 1800); };
+  if (navigator.clipboard && window.isSecureContext) { navigator.clipboard.writeText(txt).then(listo); return; }
+  const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); listo(); } catch (e) {} document.body.removeChild(ta);
+}
+function faq(lista, titulo) {
+  if (!lista || !lista.length) return '';
+  return `<div class="faq"><h3>${titulo}</h3>${lista.map(f => `
+    <div class="fitem" onclick="this.classList.toggle('open')">
+      <button class="fq">${esc(f.question)}<span class="ftog">+</span></button>
+      <div class="fa">${md(sub(f.answer))}</div>
+    </div>`).join('')}</div>`;
+}
+
+function vistaInicio() {
+  const tarjetas = estado.tracks.map(t => {
+    const hechos = cargarProgreso(t.id).size;
+    const pct = Math.min(100, Math.round(hechos / t.stepCount * 100));
+    return `<div class="card" style="--c:${t.color}" onclick="abrirTrack('${t.id}')">
+      <div class="num">Track ${t.numero}</div>
+      <div class="ico">${t.icon}</div>
+      <h2>${esc(t.title)}</h2>
+      <div class="tool">${esc(t.herramienta)}</div>
+      <div class="sub">${esc(t.subtitle)}</div>
+      <div class="desc">${esc(t.description)}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="meta"><span>⏱ ${t.estimatedMinutes} min</span><span>📋 ${t.stepCount} pasos</span><span>${pct}% completado</span></div>
+    </div>`;
+  }).join('');
+  const prep = estado.app.preparacion.map(p => `<div><b>${esc(p.titulo)}</b><p>${md(p.texto)}</p></div>`).join('');
+  return `<div class="wrap">
+    <h1>${esc(estado.app.title)}</h1>
+    <p class="lead">${esc(estado.app.intro)}</p>
+    <div class="grid">${tarjetas}</div>
+    <div class="panel"><h3>Antes de empezar</h3><div class="prep">${prep}</div>
+      <div class="repo">Repositorio: <a href="${esc(estado.app.repoUrl)}" target="_blank" rel="noopener">${esc(estado.app.repoUrl)}</a></div></div>
+    ${faq(estado.app.faq, 'Preguntas generales')}
+  </div>`;
+}
+
+function bloquePrompt(etiqueta, texto, esperado, herramienta) {
+  estado.prompts.push(sub(texto));
+  const i = estado.prompts.length - 1;
+  return `<div class="plabel"><span>${esc(etiqueta)}</span><button class="btn-copy" onclick="copiar(${i}, this)">Copiar</button></div>
+    <div class="pbox">${esc(sub(texto))}</div>
+    ${esperado ? `<div class="exp"><b>Esperado</b>${md(sub(esperado))}</div>` : ''}`;
+}
+
+function vistaTrack() {
+  const t = estado.track, s = t.steps[estado.paso], c = t.color;
+  estado.prompts = [];
+  const hecho = estado.hechos.has(s.id);
+  const pct = Math.min(100, Math.round(estado.hechos.size / t.steps.length * 100));
+  const pills = t.steps.map((p, i) => {
+    const d = estado.hechos.has(p.id);
+    return `<button class="pill ${d ? 'done' : ''} ${i === estado.paso ? 'on' : ''} ${p.bonus ? 'opt' : ''}" onclick="irPaso(${i})" title="${esc(p.title)}">${d ? '✓' : p.stepNumber}</button>`;
+  }).join('');
+  let cuerpo = '';
+  if (s.prompt) cuerpo += bloquePrompt('Prompt para ' + t.herramienta, s.prompt, null);
+  (s.prompts || []).forEach(p => { cuerpo += bloquePrompt(p.etiqueta, p.texto, p.esperado); });
+  if (s.expectedOutput) cuerpo += `<div class="exp" style="margin-top:14px"><b>Resultado esperado</b>${md(sub(s.expectedOutput))}</div>`;
+  const tips = (s.tips || []).map(x => `<div class="tip">${md(sub(x))}</div>`).join('');
+  return `<div class="thead"><div class="thead-in">
+      <div class="ttitle"><span class="ico">${t.icon}</span><div><h2>${esc(t.title)}</h2><div class="sub">${esc(t.subtitle)}</div></div></div>
+      <button class="btn-back" onclick="irInicio()">← Volver</button></div></div>
+    <div class="wrap" style="--c:${c}">
+      <div class="ptop"><span>Paso ${estado.paso + 1} de ${t.steps.length} · ${s.minutes} min</span><span style="color:${c};font-weight:700">${pct}% completado</span></div>
+      <div class="bar" style="--c:${c}"><i style="width:${pct}%"></i></div>
+      <div class="pills">${pills}</div>
+      <div class="step ${hecho ? 'completed' : ''}">
+        <div class="shead">
+          <div style="display:flex;gap:14px;align-items:flex-start;flex:1">
+            <div class="snum">${hecho ? '✓' : s.stepNumber}</div>
+            <div><div class="stitle">${esc(s.title)}${s.bonus ? '<span class="chip">Opcional</span>' : ''}</div><div class="stool">${esc(s.tool)}</div></div>
+          </div>
+          <label class="check"><input type="checkbox" ${hecho ? 'checked' : ''} onchange="alternar('${s.id}')"> Completado</label>
+        </div>
+        <div class="sdesc">${md(sub(s.description))}</div>
+        ${s.warningNote ? `<div class="warn">⚠️ ${md(sub(s.warningNote))}</div>` : ''}
+        ${cuerpo}
+        ${tips ? `<div class="tips">${tips}</div>` : ''}
+      </div>
+      <div class="nav">
+        <button class="btn-nav" ${estado.paso === 0 ? 'disabled' : ''} onclick="irPaso(${estado.paso - 1})">← Anterior</button>
+        <button class="btn-nav btn-next" ${estado.paso === t.steps.length - 1 ? 'disabled' : ''} onclick="irPaso(${estado.paso + 1})">Siguiente →</button>
+      </div>
+      ${faq(t.faq, 'Preguntas frecuentes')}
+    </div>`;
+}
+
+function render() { if (!estado.app) return; $('#app').innerHTML = estado.vista === 'inicio' ? vistaInicio() : vistaTrack(); }
+init();
+</script>
+</body>
+</html>
