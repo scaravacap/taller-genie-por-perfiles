@@ -13,7 +13,6 @@ sys.path.insert(0, str(RAIZ))
 from contenido import comun, track1_ciencia_datos, track2_ingenieria_bi, track3_negocio  # noqa: E402
 
 TRACKS = [track1_ciencia_datos.TRACK, track2_ingenieria_bi.TRACK, track3_negocio.TRACK]
-CAT = comun.APP["defaultCatalog"]
 
 
 def validar():
@@ -29,30 +28,29 @@ def validar():
 
 
 def md_prompt(texto):
-    return "\n".join("> " + linea if linea else ">" for linea in texto.replace("{catalogo}", CAT).split("\n"))
+    return "\n".join("> " + linea if linea else ">" for linea in texto.split("\n"))
 
 
 def guia(t):
     out = [f"# Track {t['numero']}. {t['title']}", "", f"**Herramienta:** {t['herramienta']} · **Duración:** {t['estimatedMinutes']} min · "
-           f"**Esquemas:** {', '.join('`'+e+'`' for e in t['esquemas'])}", "", t["description"], "",
-           f"Los prompts usan el catálogo `{CAT}`. Si usan otro, reemplácenlo.", ""]
+           f"**Esquemas:** {', '.join('`'+e+'`' for e in t['esquemas'])}", "", t["description"], "", ""]
     for s in t["steps"]:
         etiqueta = " (opcional)" if s.get("bonus") else ""
-        out += [f"## {s['title']}{etiqueta}", "", f"*{s['tool']} · {s['minutes']} min*", "", s["description"].replace("{catalogo}", CAT), ""]
+        out += [f"## {s['title']}{etiqueta}", "", f"*{s['tool']} · {s['minutes']} min*", "", s["description"], ""]
         if s.get("warningNote"):
             out += [f"**Atención.** {s['warningNote']}", ""]
         if s.get("prompt"):
             out += ["**Prompt**", "", md_prompt(s["prompt"]), ""]
         for p in s.get("prompts") or []:
-            out += [f"**{p['etiqueta']}**", "", md_prompt(p["texto"]), "", f"Esperado: {p['esperado'].replace('{catalogo}', CAT)}", ""]
+            out += [f"**{p['etiqueta']}**", "", md_prompt(p["texto"]), "", f"Esperado: {p['esperado']}", ""]
         if s.get("expectedOutput"):
-            out += [f"**Resultado esperado.** {s['expectedOutput'].replace('{catalogo}', CAT)}", ""]
+            out += [f"**Resultado esperado.** {s['expectedOutput']}", ""]
         for tip in s.get("tips") or []:
-            out += [f"- {tip.replace('{catalogo}', CAT)}"]
+            out += [f"- {tip}"]
         out += [""]
     out += ["## Preguntas frecuentes", ""]
     for f in t["faq"]:
-        out += [f"**{f['question']}** {f['answer'].replace('{catalogo}', CAT)}", ""]
+        out += [f"**{f['question']}** {f['answer']}", ""]
     return "\n".join(out)
 
 

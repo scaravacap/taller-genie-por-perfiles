@@ -32,9 +32,8 @@ TRACK = {
                 "5. Creen un notebook nuevo para el resto del track y abran **Genie Code** (el panel del asistente a la derecha, o `Cmd/Ctrl + I` en una celda)."
             ),
             "prompt": None,
-            "expectedOutput": "Seis tablas en `{catalogo}.ciencia_datos`: polizas (14.000 filas), siniestros (16.035), recaudo_diario (25.560), clientes (9.000), productos (22) y sucursales (48).",
+            "expectedOutput": "Seis tablas en `taller_genie.ciencia_datos`: polizas (14.000 filas), siniestros (16.035), recaudo_diario (25.560), clientes (9.000), productos (22) y sucursales (48).",
             "tips": [
-                "Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.",
                 "Los datos son sintéticos y deterministas: todos obtienen los mismos números, por eso la guía puede decirles qué esperar.",
             ],
             "warningNote": None,
@@ -46,7 +45,7 @@ TRACK = {
             "minutes": 7,
             "description": "Pídanle a Genie Code un perfil de las tablas y una lectura de la serie de recaudo. La exploración que genera sirve para cualquier otra tabla: cambien el nombre y obtienen un perfil completo.",
             "prompt": (
-                "Haz un análisis exploratorio de las tablas {catalogo}.ciencia_datos.polizas, {catalogo}.ciencia_datos.siniestros y {catalogo}.ciencia_datos.recaudo_diario:\n\n"
+                "Haz un análisis exploratorio de las tablas taller_genie.ciencia_datos.polizas, taller_genie.ciencia_datos.siniestros y taller_genie.ciencia_datos.recaudo_diario:\n\n"
                 "1. Número de filas, nulos por columna y tipos de las tres tablas\n"
                 "2. Tasa de cancelación (cancelada_12m) por ramo, canal_venta y forma_pago. Ten en cuenta que la etiqueta es nula en las pólizas cuya ventana de 12 meses no ha cerrado\n"
                 "3. Distribución de monto_reclamado_cop por tipo_siniestro (boxplot, escala logarítmica)\n"
@@ -69,13 +68,13 @@ TRACK = {
             "minutes": 8,
             "description": "Construyan la tabla de entrenamiento. Hay columnas que parecen buenas variables y no lo son, porque se conocen después de que la póliza se cancela.",
             "prompt": (
-                "Quiero predecir cancelada_12m (1 si la póliza se canceló dentro de los 12 meses siguientes a su emisión). Crea una tabla de entrenamiento con PySpark a partir de {catalogo}.ciencia_datos.polizas:\n\n"
+                "Quiero predecir cancelada_12m (1 si la póliza se canceló dentro de los 12 meses siguientes a su emisión). Crea una tabla de entrenamiento con PySpark a partir de taller_genie.ciencia_datos.polizas:\n\n"
                 "1. Usa solo las pólizas con cancelada_12m no nula\n"
                 "2. Une con clientes para traer canal_adquisicion\n"
                 "3. Genera variables: ramo, canal_venta, forma_pago, region, descuento_pct, prima_anual_cop, edad, canal_adquisicion y mes de emisión\n"
                 "4. Explícame qué columnas de polizas NO debo usar como variables porque se conocen después del evento (fuga de datos) y por qué\n"
                 "5. Divide en entrenamiento y prueba por fecha_emision: las emitidas antes del 2025-01-01 para entrenar y el resto para probar. Muestra el tamaño de cada parte y la tasa de cancelación en cada una\n"
-                "6. Guarda la tabla en {catalogo}.ciencia_datos.entrenamiento_cancelacion"
+                "6. Guarda la tabla en taller_genie.ciencia_datos.entrenamiento_cancelacion"
             ),
             "expectedOutput": "8.266 pólizas etiquetadas. Genie Code debe señalar como fuga estado y fecha_cancelacion (y n_siniestros si se calculó con siniestros posteriores a la emisión). La tabla guardada tiene las variables sin esas columnas.",
             "tips": [
@@ -91,18 +90,18 @@ TRACK = {
             "minutes": 10,
             "description": "Entrenen un clasificador, midan lo que importa en un problema desbalanceado y registren el modelo en Unity Catalog.",
             "prompt": (
-                "Entrena un clasificador de cancelación con la tabla {catalogo}.ciencia_datos.entrenamiento_cancelacion:\n\n"
+                "Entrena un clasificador de cancelación con la tabla taller_genie.ciencia_datos.entrenamiento_cancelacion:\n\n"
                 "1. Usa un pipeline de scikit-learn con codificación de las variables categóricas y HistGradientBoostingClassifier (o XGBoost si está disponible)\n"
                 "2. Trabaja con MLflow: dentro de mlflow.start_run() registra parámetros, las métricas AUC-ROC y AUC-PR (average precision) en la prueba, el modelo con su firma (signature) y un ejemplo de entrada\n"
                 "3. Compara contra una línea base que predice siempre la tasa promedio y dime cuánto mejora el AUC-PR\n"
                 "4. Muestra la curva ROC, la curva precisión-recall y la importancia de variables (permutation importance, las 10 principales)\n"
-                "5. Registra el modelo en Unity Catalog como {catalogo}.ciencia_datos.modelo_cancelacion\n"
+                "5. Registra el modelo en Unity Catalog como taller_genie.ciencia_datos.modelo_cancelacion. Antes, verifica la versión de MLflow: si es anterior a 2.17, ejecuta %pip install -U mlflow y dbutils.library.restartPython() en la primera celda del notebook\n"
                 "6. Dime qué porcentaje de las cancelaciones capturaría si el equipo de retención llama al 20% de pólizas con mayor probabilidad"
             ),
             "expectedOutput": "Entrenamiento con 3.702 pólizas y prueba con 4.564. AUC-ROC entre 0,68 y 0,78 en la prueba. El AUC-PR queda por encima de la tasa base (entre 0,30 y 0,40 contra 0,17) y el 20% de pólizas con mayor probabilidad captura entre 40% y 50% de las cancelaciones. Las variables más importantes son forma_pago, canal_venta, ramo y descuento_pct. Un modelo registrado con su versión 1 en Unity Catalog.",
             "tips": [
                 "Con una tasa de cancelación de 16%, la exactitud (accuracy) engaña: predecir siempre \"no cancela\" ya da cerca de 84%. Por eso se mira AUC-PR y la captura en el 20% superior.",
-                "Si el cómputo no permite registrar en Unity Catalog, usen `mlflow.set_registry_uri('databricks-uc')` o registren solo el run y sigan.",
+                "En Free Edition, el registro en Unity Catalog falla con `AccessDenied` si la versión de MLflow es anterior a 2.17. El prompt ya pide actualizarla. Si aun así falla, ejecuten `%pip install -U mlflow` y `dbutils.library.restartPython()` en la primera celda y repitan el registro.",
                 "Genie Code puede escribir el código con una variante diferente a la de este prompt. Si algo falla, peguen el error en el chat del asistente y pídanle que lo corrija.",
             ],
             "warningNote": None,
@@ -114,7 +113,7 @@ TRACK = {
             "minutes": 10,
             "description": "Pronostiquen el recaudo diario de Antioquia en Autos para los últimos 30 días. La serie tiene fin de semana, inicios de mes, quincena, festivos de Colombia y tendencia.",
             "prompt": (
-                "Pronostica el recaudo_cop diario de la región Antioquia en el ramo Autos usando {catalogo}.ciencia_datos.recaudo_diario:\n\n"
+                "Pronostica el recaudo_cop diario de la región Antioquia en el ramo Autos usando taller_genie.ciencia_datos.recaudo_diario:\n\n"
                 "1. Filtra Antioquia y Autos y ordena por fecha\n"
                 "2. Genera variables: día de la semana, es_fin_de_semana, día del mes, es_inicio_de_mes (día 5 o menos), es_quincena (días 15 y 16), es_fin_de_mes (día 28 o más), mes, es_festivo_colombia (festivos oficiales de Colombia en 2024, 2025 y 2026), lag_7, lag_14, promedio móvil de 7 y de 28 días (calculados solo con datos anteriores) y un índice de tendencia\n"
                 "3. Divide por tiempo: los últimos 30 días para prueba y todo lo anterior para entrenar\n"
@@ -136,9 +135,9 @@ TRACK = {
             "minutes": 8,
             "description": "En la vida real hay decenas de series. Con `applyInPandas`, Spark entrena un modelo por cada combinación de región y ramo en paralelo.",
             "prompt": (
-                "Entrena un modelo de pronóstico por cada combinación de región y ramo de {catalogo}.ciencia_datos.recaudo_diario usando groupBy(...).applyInPandas:\n\n"
+                "Entrena un modelo de pronóstico por cada combinación de región y ramo de taller_genie.ciencia_datos.recaudo_diario usando groupBy(...).applyInPandas:\n\n"
                 "1. Define una función que reciba un pandas DataFrame con una sola combinación, genere las variables del paso anterior, divida por tiempo (los últimos 30 días para prueba), entrene un HistGradientBoostingRegressor y devuelva region, ramo, filas_entrenamiento, rmse, mape y r2\n"
-                "2. Aplícala sobre las 24 combinaciones y guarda el resultado en {catalogo}.ciencia_datos.metricas_pronostico\n"
+                "2. Aplícala sobre las 24 combinaciones y guarda el resultado en taller_genie.ciencia_datos.metricas_pronostico\n"
                 "3. Muestra la tabla ordenada por MAPE y un gráfico de barras del R² por combinación\n"
                 "4. Dime cuáles combinaciones son más difíciles de pronosticar y por qué"
             ),
@@ -156,7 +155,7 @@ TRACK = {
             "minutes": 8,
             "description": "El fraude confirmado es el 3,8% de los siniestros cerrados. Con tan pocos positivos importan las variables que ustedes construyen y la métrica que escogen.",
             "prompt": (
-                "Entrena un modelo para predecir fraude_confirmado en {catalogo}.ciencia_datos.siniestros, usando solo siniestros con fraude_confirmado no nulo:\n\n"
+                "Entrena un modelo para predecir fraude_confirmado en taller_genie.ciencia_datos.siniestros, usando solo siniestros con fraude_confirmado no nulo:\n\n"
                 "1. Une con polizas por poliza_id y construye variables que se conocen al reportar el siniestro: dias_desde_emision (fecha_ocurrencia menos fecha_emision de la póliza), dias_hasta_reporte, razon_monto (monto_reclamado_cop dividido entre la mediana de su tipo_siniestro), ramo, tipo_siniestro, canal_reporte, canal_venta y region\n"
                 "2. Excluye las columnas que se conocen después del reporte (estado, monto_pagado_cop, dias_resolucion, fecha_cierre) y explícame por qué\n"
                 "3. Entrena un HistGradientBoostingClassifier con un split estratificado 75/25\n"
@@ -178,7 +177,7 @@ TRACK = {
             "bonus": True,
             "description": "La columna `descripcion` tiene el relato del siniestro en texto libre. Las AI Functions de Databricks lo clasifican y extraen datos sin entrenar un modelo.",
             "prompt": (
-                "Con las AI Functions de Databricks SQL, en {catalogo}.ciencia_datos.siniestros:\n\n"
+                "Con las AI Functions de Databricks SQL, en taller_genie.ciencia_datos.siniestros:\n\n"
                 "1. Toma una muestra de 200 siniestros de Autos y usa ai_classify sobre descripcion con las categorías: choque, robo, daño por clima, falla mecánica, otro. Compara con tipo_siniestro y dime el porcentaje de coincidencia\n"
                 "2. Usa ai_extract para sacar el lugar mencionado y si hubo lesionados\n"
                 "3. Usa ai_summarize para resumir en una frase las descripciones de los 5 siniestros de mayor monto\n"
@@ -186,10 +185,9 @@ TRACK = {
             ),
             "expectedOutput": "Tres consultas SQL que usan ai_classify, ai_extract y ai_summarize, y una tabla con la coincidencia de la clasificación contra tipo_siniestro.",
             "tips": [
-                "Si las AI Functions no están habilitadas en su workspace, pídanle a Genie Code que escriba el mismo ejercicio con ai_query sobre un endpoint de modelos fundacionales, o sigan la demostración del facilitador.",
                 "Limiten siempre las pruebas con `LIMIT` o una muestra antes de ejecutar sobre toda la tabla.",
             ],
-            "warningNote": "En Databricks Free Edition las AI Functions pueden no estar disponibles. Pruébenlas antes de la sesión.",
+            "warningNote": None,
         },
         {
             "id": "ds-8",
@@ -199,7 +197,7 @@ TRACK = {
             "bonus": True,
             "description": "Pídanle a Genie Code el código para exponer el modelo de cancelación como un servicio y discutan en el grupo dónde lo usarían en su trabajo.",
             "prompt": (
-                "Genera el código para desplegar el modelo {catalogo}.ciencia_datos.modelo_cancelacion como un endpoint de Model Serving serverless con el SDK de Databricks:\n\n"
+                "Genera el código para desplegar el modelo taller_genie.ciencia_datos.modelo_cancelacion como un endpoint de Model Serving serverless con el SDK de Databricks:\n\n"
                 "1. Asigna el alias Champion a la última versión del modelo\n"
                 "2. Crea el endpoint con escala a cero\n"
                 "3. Escribe una petición de prueba con una póliza realista (ramo Autos, canal Digital, pago Mensual, edad 27) y muestra la llamada con Python y con curl\n"
@@ -208,15 +206,15 @@ TRACK = {
             "expectedOutput": "Código que asigna el alias, crea el endpoint y envía la petición. El endpoint tarda varios minutos en quedar listo.",
             "tips": [
                 "**Ejercicio final.** En grupos de dos: ¿qué dato de su área sirve para un modelo como los de este track? ¿Quién usaría la predicción y qué haría con ella?",
-                "Si su workspace no soporta Model Serving, el ejercicio de discusión sigue valiendo: el código queda listo para cuando lo tengan.",
+                "En Free Edition el endpoint es de CPU y escala a cero, sin GPU. La primera petición tras un periodo sin uso puede tardar unos segundos mientras arranca.",
             ],
-            "warningNote": "Model Serving no está disponible en Databricks Free Edition y el primer arranque de un endpoint serverless puede tardar entre 5 y 10 minutos.",
+            "warningNote": "El primer despliegue de un endpoint tarda varios minutos. Mientras tanto, pasen al ejercicio final del grupo.",
         },
     ],
     "faq": [
-        {"question": "Genie Code no encuentra mis tablas", "answer": "Escriban la ruta completa en el prompt, por ejemplo `taller_genie.ciencia_datos.polizas`, y verifiquen en Catalog que el esquema existe. Si usan otro catálogo, cámbienlo en el campo Catálogo de esta app y los prompts se actualizan."},
+        {"question": "Genie Code no encuentra mis tablas", "answer": "Escriban la ruta completa en el prompt, por ejemplo `taller_genie.ciencia_datos.polizas`, y verifiquen en Catalog que el esquema existe. "},
         {"question": "Mis métricas no coinciden con las de la guía", "answer": "Los rangos de la guía suponen el mismo split por fecha y las variables del prompt. Si Genie Code usó otro modelo o otras variables, el resultado cambia un poco. Fuera de los rangos casi siempre hay una fuga de datos o un split aleatorio en una serie de tiempo."},
-        {"question": "Falla el registro del modelo en Unity Catalog", "answer": "Verifiquen que tienen permiso `CREATE MODEL` en el esquema y ejecuten `mlflow.set_registry_uri('databricks-uc')` antes de registrar."},
+        {"question": "Falla el registro del modelo en Unity Catalog", "answer": "Si el error menciona `AccessDenied` o `S3UploadFailedError`, la versión de MLflow es anterior a 2.17. Ejecuten `%pip install -U mlflow` y `dbutils.library.restartPython()` en la primera celda del notebook, `mlflow.set_registry_uri('databricks-uc')` y registren de nuevo."},
         {"question": "El cómputo serverless no tiene una librería", "answer": "Instálenla con `%pip install xgboost` en la primera celda, o pídanle a Genie Code que use scikit-learn."},
         {"question": "Genie Code se equivocó en el código", "answer": "Peguen el error en el chat del asistente y pídanle que lo corrija. Es la forma normal de trabajar con él."},
     ],

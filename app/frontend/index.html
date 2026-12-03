@@ -24,9 +24,6 @@
     .topbar-in { max-width: 1120px; margin: 0 auto; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
     .brand { font-weight: 700; font-size: 17px; cursor: pointer; letter-spacing: -.01em; }
     .brand b { color: var(--brand); }
-    .cat-box { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
-    .cat-box input { font: inherit; font-family: ui-monospace, Menlo, monospace; border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; width: 220px; color: var(--ink); }
-    .cat-box input:focus { outline: 2px solid var(--brand); outline-offset: -1px; }
 
     .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 24px 64px; }
     h1 { font-size: 32px; letter-spacing: -.02em; margin-bottom: 8px; }
@@ -117,9 +114,6 @@
   <div class="topbar">
     <div class="topbar-in">
       <div class="brand" onclick="irInicio()">Taller <b>Genie</b> por perfiles</div>
-      <label class="cat-box">Catálogo
-        <input id="catalogo" type="text" spellcheck="false" autocomplete="off" placeholder="taller_genie">
-      </label>
     </div>
   </div>
   <div id="app"></div>
@@ -127,26 +121,17 @@
 
 <script>
 const $ = s => document.querySelector(s);
-const estado = { vista: 'inicio', app: null, tracks: [], track: null, paso: 0, hechos: new Set(), catalogo: 'taller_genie', prompts: [] };
+const estado = { vista: 'inicio', app: null, tracks: [], track: null, paso: 0, hechos: new Set(), prompts: [] };
 
 function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
 function md(s) {
   return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*([^*\n]+)\*/g, '<em>$1</em>');
 }
-function sub(s) { return (s || '').split('{catalogo}').join(estado.catalogo); }
 
 function cargarProgreso(id) { try { return new Set(JSON.parse(localStorage.getItem('tgp-' + id) || '[]')); } catch (e) { return new Set(); } }
 function guardarProgreso() { try { localStorage.setItem('tgp-' + estado.track.id, JSON.stringify([...estado.hechos])); } catch (e) {} }
 
 async function init() {
-  try { estado.catalogo = localStorage.getItem('tgp-catalogo') || estado.catalogo; } catch (e) {}
-  $('#catalogo').value = estado.catalogo;
-  $('#catalogo').addEventListener('input', e => {
-    const limpio = e.target.value.replace(/[^A-Za-z0-9_]/g, '');
-    estado.catalogo = limpio || 'taller_genie';
-    try { localStorage.setItem('tgp-catalogo', estado.catalogo); } catch (err) {}
-    render();
-  });
   const [a, t] = await Promise.all([fetch('/api/app'), fetch('/api/tracks')]);
   estado.app = await a.json();
   estado.tracks = await t.json();
@@ -180,7 +165,7 @@ function faq(lista, titulo) {
   return `<div class="faq"><h3>${titulo}</h3>${lista.map(f => `
     <div class="fitem" onclick="this.classList.toggle('open')">
       <button class="fq">${esc(f.question)}<span class="ftog">+</span></button>
-      <div class="fa">${md(sub(f.answer))}</div>
+      <div class="fa">${md(f.answer)}</div>
     </div>`).join('')}</div>`;
 }
 
@@ -211,11 +196,11 @@ function vistaInicio() {
 }
 
 function bloquePrompt(etiqueta, texto, esperado, herramienta) {
-  estado.prompts.push(sub(texto));
+  estado.prompts.push(texto);
   const i = estado.prompts.length - 1;
   return `<div class="plabel"><span>${esc(etiqueta)}</span><button class="btn-copy" onclick="copiar(${i}, this)">Copiar</button></div>
-    <div class="pbox">${esc(sub(texto))}</div>
-    ${esperado ? `<div class="exp"><b>Esperado</b>${md(sub(esperado))}</div>` : ''}`;
+    <div class="pbox">${esc(texto)}</div>
+    ${esperado ? `<div class="exp"><b>Esperado</b>${md(esperado)}</div>` : ''}`;
 }
 
 function vistaTrack() {
@@ -230,8 +215,8 @@ function vistaTrack() {
   let cuerpo = '';
   if (s.prompt) cuerpo += bloquePrompt('Prompt para ' + t.herramienta, s.prompt, null);
   (s.prompts || []).forEach(p => { cuerpo += bloquePrompt(p.etiqueta, p.texto, p.esperado); });
-  if (s.expectedOutput) cuerpo += `<div class="exp" style="margin-top:14px"><b>Resultado esperado</b>${md(sub(s.expectedOutput))}</div>`;
-  const tips = (s.tips || []).map(x => `<div class="tip">${md(sub(x))}</div>`).join('');
+  if (s.expectedOutput) cuerpo += `<div class="exp" style="margin-top:14px"><b>Resultado esperado</b>${md(s.expectedOutput)}</div>`;
+  const tips = (s.tips || []).map(x => `<div class="tip">${md(x)}</div>`).join('');
   return `<div class="thead"><div class="thead-in">
       <div class="ttitle"><span class="ico">${t.icon}</span><div><h2>${esc(t.title)}</h2><div class="sub">${esc(t.subtitle)}</div></div></div>
       <button class="btn-back" onclick="irInicio()">← Volver</button></div></div>
@@ -247,8 +232,8 @@ function vistaTrack() {
           </div>
           <label class="check"><input type="checkbox" ${hecho ? 'checked' : ''} onchange="alternar('${s.id}')"> Completado</label>
         </div>
-        <div class="sdesc">${md(sub(s.description))}</div>
-        ${s.warningNote ? `<div class="warn">⚠️ ${md(sub(s.warningNote))}</div>` : ''}
+        <div class="sdesc">${md(s.description)}</div>
+        ${s.warningNote ? `<div class="warn">⚠️ ${md(s.warningNote)}</div>` : ''}
         ${cuerpo}
         ${tips ? `<div class="tips">${tips}</div>` : ''}
       </div>

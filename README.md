@@ -19,7 +19,7 @@ Cada track dura 70 minutos y tiene pasos opcionales para quienes terminen antes.
    - `notebooks/03_inicializar_track3_negocio`
 3. **Desplieguen la app guía** (siguiente sección) o abran la guía en Markdown de su track en `docs/`.
 
-El catálogo por defecto es `taller_genie`. Si varias personas comparten workspace, cada una cambia el widget `catalogo` del notebook por uno propio y escribe el mismo nombre en el campo Catálogo de la app, que actualiza todos los prompts.
+Los datos quedan en el catálogo `taller_genie`.
 
 ## Desplegar la app como Databricks App
 
@@ -61,7 +61,9 @@ Para ver las cifras de referencia desde el generador: `python tools/cifras.py`.
 
 ## Databricks Free Edition
 
-Los notebooks de inicialización y la mayor parte de los pasos funcionan en Free Edition (cómputo serverless). Dependen del plan y del workspace: metric views, pipelines declarativos, AI Functions, Model Serving y los conectores de Genie One. Cada paso afectado lo indica con una advertencia y propone una alternativa.
+El taller está pensado para que cada participante use su propia cuenta de Free Edition. Se probaron ahí los notebooks de inicialización, las metric views, las AI Functions, los pipelines declarativos con expectativas, los Jobs con horario y alerta por correo, el registro de modelos en Unity Catalog y un endpoint de Model Serving de CPU con escala a cero.
+
+Un detalle del track 1: el entorno serverless puede traer una versión de MLflow anterior a 2.17, con la que el registro en Unity Catalog falla con `AccessDenied`. El prompt del paso 3 pide actualizarla con `%pip install -U mlflow`.
 
 ## Estructura
 

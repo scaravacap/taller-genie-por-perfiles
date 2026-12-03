@@ -15,8 +15,7 @@
 # MAGIC **Cómputo:** serverless. **Tiempo:** 1 minuto.
 # COMMAND ----------
 
-dbutils.widgets.text("catalogo", "taller_genie", "Catálogo")
-CAT = dbutils.widgets.get("catalogo").strip()
+CAT = "taller_genie"
 
 import os, sys
 _aqui = os.getcwd()
@@ -84,4 +83,4 @@ ORDER BY rand(7) LIMIT 15
 # MAGIC %md
 # MAGIC ## Listo
 # MAGIC
-# MAGIC La tabla quedó en `bronce.siniestros_raw` del catálogo que escribieron en el widget (por defecto `taller_genie`). Abran un notebook nuevo, activen **Genie Code** y sigan el Track 2 de la guía o de la app.
+# MAGIC La tabla quedó en `bronce.siniestros_raw` del catálogo `taller_genie`. Abran un notebook nuevo, activen **Genie Code** y sigan el Track 2 de la guía o de la app.

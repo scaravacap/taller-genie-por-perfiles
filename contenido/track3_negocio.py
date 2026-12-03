@@ -32,10 +32,8 @@ TRACK = {
                 "4. La última parte imprime siete líneas `OK`. Si alguna dice `ERROR`, ejecuten el notebook completo otra vez: es seguro repetirlo."
             ),
             "prompt": None,
-            "expectedOutput": "Siete tablas en `{catalogo}.negocio`: polizas (14.000 filas), siniestros (16.035), campanas_mercadeo (150), asesores (420), capacitaciones (4.336), productos (22) y sucursales (48).",
+            "expectedOutput": "Siete tablas en `taller_genie.negocio`: polizas (14.000 filas), siniestros (16.035), campanas_mercadeo (150), asesores (420), capacitaciones (4.336), productos (22) y sucursales (48).",
             "tips": [
-                "Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.",
-                "Si no pueden crear catálogos, usen uno donde tengan permiso de crear esquemas y escriban su nombre en el widget.",
             ],
             "warningNote": None,
         },
@@ -51,11 +49,11 @@ TRACK = {
                 "3. Lean tres comentarios: `estado` y `monto_pagado_cop` de `siniestros`, y `asesor_id` de `polizas`.\n\n"
                 "Después le piden a Genie que les explique el esquema, con el prompt de abajo."
             ),
-            "prompt": "Cuéntame qué tablas hay en el esquema {catalogo}.negocio, qué contiene cada una y cómo se relacionan entre sí. Dame una tabla con el nombre, qué representa una fila y las llaves para unirla con las demás.",
+            "prompt": "Cuéntame qué tablas hay en el esquema taller_genie.negocio, qué contiene cada una y cómo se relacionan entre sí. Dame una tabla con el nombre, qué representa una fila y las llaves para unirla con las demás.",
             "expectedOutput": "Siete tablas. Las llaves principales son poliza_id (polizas y siniestros), asesor_id (polizas, asesores y capacitaciones), producto_id y sucursal_id. campanas_mercadeo no se une con ninguna: es una tabla independiente.",
             "tips": [
                 "**Ejercicio 1.** Elijan dos columnas que les sirvan para un informe de su área y anótenlas. Las comparamos entre todos.",
-                "Si Genie no encuentra el esquema, agreguen al final de la pregunta: *Usa las tablas de {catalogo}.negocio*.",
+                "Si Genie no encuentra el esquema, agreguen al final de la pregunta: *Usa las tablas de taller_genie.negocio*.",
             ],
             "warningNote": None,
         },
@@ -217,9 +215,9 @@ TRACK = {
             "expectedOutput": None,
             "tips": [
                 "**Ejercicio 5.** En grupos de dos, creen la skill, pruébenla con el resultado de una consulta del ejercicio anterior y ajústenla hasta que el documento y el correo lleguen como los usarían en su trabajo.",
-                "Si no ven la opción de conectores, el administrador del workspace debe activarla. Si su cuenta de correo es corporativa de Microsoft, usen una cuenta personal de Gmail o sigan la demostración del facilitador.",
+                "Los conectores autorizan con la cuenta de Google que elijan. Si su cuenta corporativa bloquea aplicaciones nuevas, usen una cuenta personal de Gmail.",
             ],
-            "warningNote": "Los conectores dependen de la interfaz web y de que el administrador los haya activado. Pruébenlos antes de la sesión con la misma cuenta que van a usar.",
+            "warningNote": None,
         },
         {
             "id": "neg-6",
@@ -271,9 +269,9 @@ TRACK = {
         },
     ],
     "faq": [
-        {"question": "Genie One no encuentra mis tablas", "answer": "Agreguen al final de la pregunta: *Usa las tablas de {catalogo}.negocio*. Verifiquen en Catalog que el esquema existe y que ejecutaron el notebook completo."},
+        {"question": "Genie One no encuentra mis tablas", "answer": "Agreguen al final de la pregunta: *Usa las tablas de taller_genie.negocio*. Verifiquen en Catalog que el esquema existe y que ejecutaron el notebook completo."},
         {"question": "Genie respondió distinto a la cifra de la guía", "answer": "Genie no siempre responde igual. Pídanle que explique cómo contó y comparen la definición. Si usó otra definición razonable, esa diferencia es parte del ejercicio de validación."},
-        {"question": "No veo Customizations ni los conectores", "answer": "El administrador del workspace debe activarlos. Mientras tanto, hagan el paso de memoria y de tareas y sigan la demostración del facilitador para la skill."},
+        {"question": "No veo Customizations ni los conectores", "answer": "Busquen Customizations en el menú lateral de Genie One o el botón **+** del chat. Si el conector de Google no autoriza, revisen que la cuenta de Google permita aplicaciones de terceros."},
         {"question": "La skill no se invoca con /", "answer": "Escriban `/` y esperen la lista. Si no aparece, revisen en Customizations que la skill quedó activa y que el nombre es exactamente el que le pidieron."},
         {"question": "Una tarea programada no corrió", "answer": "Ábranla y pulsen Run now. Cada corrida deja un chat con el resultado o con el error."},
     ],

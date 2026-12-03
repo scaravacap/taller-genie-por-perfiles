@@ -32,9 +32,8 @@ TRACK = {
                 "5. Creen un notebook nuevo para el resto del track y abran **Genie Code** (el panel del asistente a la derecha, o `Cmd/Ctrl + I` en una celda)."
             ),
             "prompt": None,
-            "expectedOutput": "La tabla `{catalogo}.bronce.siniestros_raw` con 16.754 filas y 17 columnas, todas de tipo texto, y los esquemas vacíos `plata` y `oro`.",
+            "expectedOutput": "La tabla `taller_genie.bronce.siniestros_raw` con 16.754 filas y 17 columnas, todas de tipo texto, y los esquemas vacíos `plata` y `oro`.",
             "tips": [
-                "Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.",
                 "Esta tabla es el export de tres sistemas de origen (`sistema_legacy`, `portal_aliados` y `app_movil`), y trae los problemas a propósito.",
             ],
             "warningNote": None,
@@ -46,7 +45,7 @@ TRACK = {
             "minutes": 7,
             "description": "Antes de limpiar hay que saber qué está roto. Pídanle a Genie Code un perfil que encuentre los problemas y los cuente.",
             "prompt": (
-                "Haz un perfil de calidad de la tabla {catalogo}.bronce.siniestros_raw. Todas las columnas son texto:\n\n"
+                "Haz un perfil de calidad de la tabla taller_genie.bronce.siniestros_raw. Todas las columnas son texto:\n\n"
                 "1. Filas, valores nulos y valores distintos por columna\n"
                 "2. Valores distintos de ramo, estado, ciudad y marca_antifraude. Dime cuáles son el mismo valor escrito de varias formas (mayúsculas, espacios, tildes) y cuántos valores distintos quedarían al normalizarlos\n"
                 "3. Formatos que aparecen en fecha_ocurrencia, fecha_reporte, fecha_cierre y fecha_carga, con un ejemplo de cada uno\n"
@@ -70,7 +69,7 @@ TRACK = {
             "minutes": 10,
             "description": "Conviertan los textos en tipos reales y unifique los valores. Cada transformación tiene un conteo que pueden comprobar.",
             "prompt": (
-                "Crea una vista temporal con la limpieza de {catalogo}.bronce.siniestros_raw, usando PySpark o SQL:\n\n"
+                "Crea una vista temporal con la limpieza de taller_genie.bronce.siniestros_raw, usando PySpark o SQL:\n\n"
                 "1. Texto: aplica trim a todas las columnas. Convierte ramo, estado y ciudad a su forma canónica: ramo y estado con la primera letra mayúscula y el resto en minúscula y con tildes correctas (por ejemplo En revisión), y ciudad con nombre propio y tildes (por ejemplo Bogotá, Medellín, Chía)\n"
                 "2. Fechas: convierte fecha_ocurrencia, fecha_reporte, fecha_cierre y fecha_carga a tipo DATE. Los formatos son yyyy-MM-dd, dd/MM/yyyy y dd-MMM-yyyy con el mes abreviado en español (ene, feb, mar, abr, may, jun, jul, ago, sep, oct, nov, dic)\n"
                 "3. Montos: convierte monto_reclamado y monto_pagado a BIGINT. Los formatos son 1234000, $ 1.234.000 y $1.234.000,00. Los textos -, N/A y NULL son nulos\n"
@@ -95,7 +94,7 @@ TRACK = {
                 "Con la limpieza del paso anterior, termina la capa plata:\n\n"
                 "1. Deduplica por id_siniestro conservando la fila con fecha_carga más reciente\n"
                 "2. Separa a cuarentena las filas con poliza_id igual a SIN-POLIZA o con fecha_cierre anterior a fecha_ocurrencia, y agrega una columna motivo_cuarentena con el texto del problema\n"
-                "3. Guarda las filas válidas en {catalogo}.plata.siniestros con las columnas ya tipadas y las columnas fecha_carga y sistema_origen, y las de cuarentena en {catalogo}.plata.siniestros_cuarentena\n"
+                "3. Guarda las filas válidas en taller_genie.plata.siniestros con las columnas ya tipadas y las columnas fecha_carga y sistema_origen, y las de cuarentena en taller_genie.plata.siniestros_cuarentena\n"
                 "4. Valida: conteo total antes y después, filas por estado y por ramo, y comprueba que no haya id_siniestro repetidos\n"
                 "5. Agrega una verificación (assert) por cada regla para que el notebook falle si alguna se rompe"
             ),
@@ -113,13 +112,13 @@ TRACK = {
             "minutes": 8,
             "description": "Construyan las tablas que consumen los analistas: ya agregadas, con nombres de negocio y listas para un dashboard o para Genie.",
             "prompt": (
-                "A partir de {catalogo}.plata.siniestros crea tres tablas Delta en {catalogo}.oro:\n\n"
+                "A partir de taller_genie.plata.siniestros crea tres tablas Delta en taller_genie.oro:\n\n"
                 "1. siniestros_mensual: una fila por mes de fecha_reporte, ramo y ciudad, con numero_siniestros, monto_reclamado_cop, monto_pagado_cop, siniestros_pagados, siniestros_rechazados y dias_promedio_resolucion (de fecha_reporte a fecha_cierre)\n"
                 "2. desempeno_por_ramo: una fila por ramo y tipo_siniestro, con numero_siniestros, monto_reclamado_promedio, monto_pagado_promedio, tasa_pago (pagados sobre los que ya tienen decisión: Pagado, Rechazado y Cerrado sin pago) y dias_promedio_resolucion\n"
                 "3. alertas_antifraude: una fila por ciudad con los siniestros con marca_antifraude verdadera, su porcentaje sobre el total de la ciudad y el monto reclamado\n"
                 "Escribe cada tabla con CREATE OR REPLACE TABLE y comentarios de tabla y de columna, y comprueba que la suma de numero_siniestros de siniestros_mensual sea igual al total de plata"
             ),
-            "expectedOutput": "Tres tablas en `{catalogo}.oro`. La suma de numero_siniestros de siniestros_mensual es 15.869. La tasa de pago de toda la plata, sobre los siniestros con decisión, es 69,3%. El monto pagado total es $52.918.373.000 y el reclamado $101.900.111.000.",
+            "expectedOutput": "Tres tablas en `taller_genie.oro`. La suma de numero_siniestros de siniestros_mensual es 15.869. La tasa de pago de toda la plata, sobre los siniestros con decisión, es 69,3%. El monto pagado total es $52.918.373.000 y el reclamado $101.900.111.000.",
             "tips": [
                 "Definan tasa_pago una sola vez y úsenla igual en todas las tablas. Es la misma discusión del paso de metric views.",
                 "Los siniestros En revisión no tienen monto pagado ni días de resolución: no entran en esos promedios.",
@@ -133,7 +132,7 @@ TRACK = {
             "minutes": 8,
             "description": "Una metric view guarda la definición de cada medida en Unity Catalog. Así, un dashboard, un notebook y Genie One calculan lo mismo.",
             "prompt": (
-                "Crea una metric view {catalogo}.oro.mv_siniestros sobre {catalogo}.plata.siniestros con YAML:\n\n"
+                "Crea una metric view taller_genie.oro.mv_siniestros sobre taller_genie.plata.siniestros con YAML:\n\n"
                 "Dimensiones: ramo, tipo_siniestro, ciudad, canal_reporte, estado, mes_reporte (mes de fecha_reporte) y sistema_origen\n"
                 "Medidas:\n"
                 "- siniestros: conteo de id_siniestro\n"
@@ -149,7 +148,7 @@ TRACK = {
                 "Con la medida en la metric view, cualquier agrupación da una tasa de pago correcta. En una tabla agregada, promediar tasas de varios grupos da un resultado incorrecto.",
                 "Si MEASURE() falla, revisen que el cómputo sea serverless o un SQL warehouse reciente.",
             ],
-            "warningNote": "Las metric views pueden no estar disponibles en Databricks Free Edition ni en workspaces sin la función habilitada. Si no se pueden crear, pidan a Genie Code que deje el YAML en un notebook y sigan con la documentación.",
+            "warningNote": None,
         },
         {
             "id": "bi-6",
@@ -158,7 +157,7 @@ TRACK = {
             "minutes": 7,
             "description": "Lo que construyeron solo vale si otras personas lo encuentran y lo entienden. Genie One y los dashboards leen los comentarios de Unity Catalog, y el equipo lee la wiki.",
             "prompt": (
-                "Documenta lo que construimos en {catalogo}.plata y {catalogo}.oro:\n\n"
+                "Documenta lo que construimos en taller_genie.plata y taller_genie.oro:\n\n"
                 "1. Agrega comentarios de tabla y de columna en Unity Catalog para cada tabla y vista, en español y pensados para que un analista de negocio entienda qué significa cada dato. Indica unidades (pesos colombianos), cómo se calcula cada medida y qué significa un valor nulo\n"
                 "2. Etiqueta cada tabla con tags de Unity Catalog: capa (plata u oro), dominio (siniestros) y calidad (certificada o en revisión)\n"
                 "3. Genera una página de wiki en Markdown por tabla, en una carpeta wiki/ de este proyecto, con: propósito, de dónde viene, columnas con su descripción, reglas de calidad aplicadas, un ejemplo de consulta y quién es el dueño\n"
@@ -181,7 +180,7 @@ TRACK = {
             "description": "Lo que hicieron en notebooks se convierte en un pipeline que se programa y vigila solo. Las expectativas sustituyen a los assert.",
             "prompt": (
                 "Convierte la limpieza de bronce a plata de este track en un pipeline de Lakeflow Spark Declarative Pipelines con SQL:\n\n"
-                "1. Una tabla streaming o materialized view de bronce que lea {catalogo}.bronce.siniestros_raw\n"
+                "1. Una tabla streaming o materialized view de bronce que lea taller_genie.bronce.siniestros_raw\n"
                 "2. Una tabla plata con la misma limpieza y deduplicación por id_siniestro\n"
                 "3. Expectativas de calidad con CONSTRAINT ... EXPECT: poliza_id distinto de SIN-POLIZA con ON VIOLATION DROP ROW, y fecha_cierre mayor o igual a fecha_ocurrencia con ON VIOLATION DROP ROW. Agrega también una expectativa que solo registre (sin descartar) si monto_reclamado es nulo\n"
                 "4. Una tabla oro con siniestros por ramo y mes\n"
@@ -191,7 +190,7 @@ TRACK = {
             "tips": [
                 "Pueden probar el pipeline en modo de desarrollo para iterar rápido. En producción se programa como un job.",
             ],
-            "warningNote": "Los pipelines declarativos no están en todos los planes de Databricks Free Edition. Si no los ven, usen el paso para el diseño y sigan con el cierre.",
+            "warningNote": None,
         },
         {
             "id": "bi-8",
@@ -215,10 +214,9 @@ TRACK = {
         },
     ],
     "faq": [
-        {"question": "Genie Code no encuentra la tabla cruda", "answer": "Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe. Si usan otro catálogo, cámbienlo en el campo Catálogo de esta app y los prompts se actualizan."},
+        {"question": "Genie Code no encuentra la tabla cruda", "answer": "Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe. "},
         {"question": "Mis conteos no coinciden con los de la guía", "answer": "Casi siempre hay una conversión que dejó nulos o una regla de cuarentena distinta. Pídanle a Genie Code que muestre las filas que cambiaron entre el paso anterior y este, y comparen con la lista del perfil."},
         {"question": "Un formato de fecha o de monto no se convierte", "answer": "Pidan a Genie Code las filas donde la conversión da nulo y el texto original. Los tres formatos de fecha y de monto están descritos en el prompt del paso 2."},
-        {"question": "No puedo crear metric views ni pipelines", "answer": "Dependen del plan y del workspace. Pidan a Genie Code que escriba el código igual: queda en el notebook para cuando lo tengan, y la capa oro con comentarios sigue sirviendo."},
         {"question": "Genie Code se equivocó en el código", "answer": "Peguen el error en el chat del asistente y pídanle que lo corrija. Es la forma normal de trabajar con él."},
     ],
 }

@@ -11,8 +11,11 @@ APP = {
         "para que sepan si van bien."
     ),
     "repoUrl": REPO_URL,
-    "defaultCatalog": "taller_genie",
     "preparacion": [
+        {
+            "titulo": "Su propia cuenta de Databricks Free Edition",
+            "texto": "Cada participante trabaja en su workspace gratuito: `databricks.com/learn/free-edition`. Los datos del taller se crean en el catálogo `taller_genie`.",
+        },
         {
             "titulo": "Un Git folder con el repositorio",
             "texto": "En el workspace, **Workspace > Create > Git folder** y peguen la URL del repositorio. Ahí están los tres notebooks que crean los datos.",
@@ -20,10 +23,6 @@ APP = {
         {
             "titulo": "Cómputo serverless",
             "texto": "Los notebooks de inicialización corren en cómputo serverless y tardan cerca de 1 minuto.",
-        },
-        {
-            "titulo": "Un catálogo para cada participante",
-            "texto": "El valor por defecto es `taller_genie`. Si varias personas comparten workspace, cada una usa su propio catálogo (por ejemplo `taller_genie_sunombre`) en el widget del notebook y en el campo Catálogo de esta página.",
         },
     ],
     "faq": [

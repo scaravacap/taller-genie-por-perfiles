@@ -4,7 +4,6 @@
 
 Ustedes no empiezan de cero: reciben una tabla cruda de siniestros con los problemas que traen los sistemas de origen. Con Genie Code la limpian hasta una capa plata, la agregan en una capa oro, definen metric views y documentan todo para que otros lo encuentren y lo usen.
 
-Los prompts usan el catálogo `taller_genie`. Si usan otro, reemplácenlo.
 
 ## Preparen sus datos
 
@@ -20,7 +19,6 @@ Creen la tabla cruda con un notebook. No tienen que escribir código: solo lo ej
 
 **Resultado esperado.** La tabla `taller_genie.bronce.siniestros_raw` con 16.754 filas y 17 columnas, todas de tipo texto, y los esquemas vacíos `plata` y `oro`.
 
-- Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.
 - Esta tabla es el export de tres sistemas de origen (`sistema_legacy`, `portal_aliados` y `app_movil`), y trae los problemas a propósito.
 
 ## Perfilen la tabla cruda
@@ -116,8 +114,6 @@ Construyan las tablas que consumen los analistas: ya agregadas, con nombres de n
 
 Una metric view guarda la definición de cada medida en Unity Catalog. Así, un dashboard, un notebook y Genie One calculan lo mismo.
 
-**Atención.** Las metric views pueden no estar disponibles en Databricks Free Edition ni en workspaces sin la función habilitada. Si no se pueden crear, pidan a Genie Code que deje el YAML en un notebook y sigan con la documentación.
-
 **Prompt**
 
 > Crea una metric view taller_genie.oro.mv_siniestros sobre taller_genie.plata.siniestros con YAML:
@@ -164,8 +160,6 @@ Lo que construyeron solo vale si otras personas lo encuentran y lo entienden. Ge
 
 Lo que hicieron en notebooks se convierte en un pipeline que se programa y vigila solo. Las expectativas sustituyen a los assert.
 
-**Atención.** Los pipelines declarativos no están en todos los planes de Databricks Free Edition. Si no los ven, usen el paso para el diseño y sigan con el cierre.
-
 **Prompt**
 
 > Convierte la limpieza de bronce a plata de este track en un pipeline de Lakeflow Spark Declarative Pipelines con SQL:
@@ -201,13 +195,11 @@ El último paso es que corra solo. Pídanle a Genie Code la definición del job.
 
 ## Preguntas frecuentes
 
-**Genie Code no encuentra la tabla cruda** Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe. Si usan otro catálogo, cámbienlo en el campo Catálogo de esta app y los prompts se actualizan.
+**Genie Code no encuentra la tabla cruda** Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe. 
 
 **Mis conteos no coinciden con los de la guía** Casi siempre hay una conversión que dejó nulos o una regla de cuarentena distinta. Pídanle a Genie Code que muestre las filas que cambiaron entre el paso anterior y este, y comparen con la lista del perfil.
 
 **Un formato de fecha o de monto no se convierte** Pidan a Genie Code las filas donde la conversión da nulo y el texto original. Los tres formatos de fecha y de monto están descritos en el prompt del paso 2.
-
-**No puedo crear metric views ni pipelines** Dependen del plan y del workspace. Pidan a Genie Code que escriba el código igual: queda en el notebook para cuando lo tengan, y la capa oro con comentarios sigue sirviendo.
 
 **Genie Code se equivocó en el código** Peguen el error en el chat del asistente y pídanle que lo corrija. Es la forma normal de trabajar con él.
 

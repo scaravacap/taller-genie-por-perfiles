@@ -4,7 +4,6 @@
 
 Ustedes construyen modelos. Con Genie Code exploran los datos de una aseguradora, entrenan un modelo de cancelación de pólizas y otro de fraude, pronostican el recaudo por región, escalan el entrenamiento a muchas series y aplican IA generativa al texto de los siniestros.
 
-Los prompts usan el catálogo `taller_genie`. Si usan otro, reemplácenlo.
 
 ## Preparen sus datos
 
@@ -20,7 +19,6 @@ Creen las seis tablas del esquema `ciencia_datos` con un notebook. No tienen que
 
 **Resultado esperado.** Seis tablas en `taller_genie.ciencia_datos`: polizas (14.000 filas), siniestros (16.035), recaudo_diario (25.560), clientes (9.000), productos (22) y sucursales (48).
 
-- Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.
 - Los datos son sintéticos y deterministas: todos obtienen los mismos números, por eso la guía puede decirles qué esperar.
 
 ## Exploración inicial con Genie Code
@@ -83,13 +81,13 @@ Entrenen un clasificador, midan lo que importa en un problema desbalanceado y re
 > 2. Trabaja con MLflow: dentro de mlflow.start_run() registra parámetros, las métricas AUC-ROC y AUC-PR (average precision) en la prueba, el modelo con su firma (signature) y un ejemplo de entrada
 > 3. Compara contra una línea base que predice siempre la tasa promedio y dime cuánto mejora el AUC-PR
 > 4. Muestra la curva ROC, la curva precisión-recall y la importancia de variables (permutation importance, las 10 principales)
-> 5. Registra el modelo en Unity Catalog como taller_genie.ciencia_datos.modelo_cancelacion
+> 5. Registra el modelo en Unity Catalog como taller_genie.ciencia_datos.modelo_cancelacion. Antes, verifica la versión de MLflow: si es anterior a 2.17, ejecuta %pip install -U mlflow y dbutils.library.restartPython() en la primera celda del notebook
 > 6. Dime qué porcentaje de las cancelaciones capturaría si el equipo de retención llama al 20% de pólizas con mayor probabilidad
 
 **Resultado esperado.** Entrenamiento con 3.702 pólizas y prueba con 4.564. AUC-ROC entre 0,68 y 0,78 en la prueba. El AUC-PR queda por encima de la tasa base (entre 0,30 y 0,40 contra 0,17) y el 20% de pólizas con mayor probabilidad captura entre 40% y 50% de las cancelaciones. Las variables más importantes son forma_pago, canal_venta, ramo y descuento_pct. Un modelo registrado con su versión 1 en Unity Catalog.
 
 - Con una tasa de cancelación de 16%, la exactitud (accuracy) engaña: predecir siempre "no cancela" ya da cerca de 84%. Por eso se mira AUC-PR y la captura en el 20% superior.
-- Si el cómputo no permite registrar en Unity Catalog, usen `mlflow.set_registry_uri('databricks-uc')` o registren solo el run y sigan.
+- En Free Edition, el registro en Unity Catalog falla con `AccessDenied` si la versión de MLflow es anterior a 2.17. El prompt ya pide actualizarla. Si aun así falla, ejecuten `%pip install -U mlflow` y `dbutils.library.restartPython()` en la primera celda y repitan el registro.
 - Genie Code puede escribir el código con una variante diferente a la de este prompt. Si algo falla, peguen el error en el chat del asistente y pídanle que lo corrija.
 
 ## Pronóstico del recaudo
@@ -161,8 +159,6 @@ El fraude confirmado es el 3,8% de los siniestros cerrados. Con tan pocos positi
 
 La columna `descripcion` tiene el relato del siniestro en texto libre. Las AI Functions de Databricks lo clasifican y extraen datos sin entrenar un modelo.
 
-**Atención.** En Databricks Free Edition las AI Functions pueden no estar disponibles. Pruébenlas antes de la sesión.
-
 **Prompt**
 
 > Con las AI Functions de Databricks SQL, en taller_genie.ciencia_datos.siniestros:
@@ -174,7 +170,6 @@ La columna `descripcion` tiene el relato del siniestro en texto libre. Las AI Fu
 
 **Resultado esperado.** Tres consultas SQL que usan ai_classify, ai_extract y ai_summarize, y una tabla con la coincidencia de la clasificación contra tipo_siniestro.
 
-- Si las AI Functions no están habilitadas en su workspace, pídanle a Genie Code que escriba el mismo ejercicio con ai_query sobre un endpoint de modelos fundacionales, o sigan la demostración del facilitador.
 - Limiten siempre las pruebas con `LIMIT` o una muestra antes de ejecutar sobre toda la tabla.
 
 ## Cierre: servir el modelo y qué se lleva cada uno (opcional)
@@ -183,7 +178,7 @@ La columna `descripcion` tiene el relato del siniestro en texto libre. Las AI Fu
 
 Pídanle a Genie Code el código para exponer el modelo de cancelación como un servicio y discutan en el grupo dónde lo usarían en su trabajo.
 
-**Atención.** Model Serving no está disponible en Databricks Free Edition y el primer arranque de un endpoint serverless puede tardar entre 5 y 10 minutos.
+**Atención.** El primer despliegue de un endpoint tarda varios minutos. Mientras tanto, pasen al ejercicio final del grupo.
 
 **Prompt**
 
@@ -197,15 +192,15 @@ Pídanle a Genie Code el código para exponer el modelo de cancelación como un 
 **Resultado esperado.** Código que asigna el alias, crea el endpoint y envía la petición. El endpoint tarda varios minutos en quedar listo.
 
 - **Ejercicio final.** En grupos de dos: ¿qué dato de su área sirve para un modelo como los de este track? ¿Quién usaría la predicción y qué haría con ella?
-- Si su workspace no soporta Model Serving, el ejercicio de discusión sigue valiendo: el código queda listo para cuando lo tengan.
+- En Free Edition el endpoint es de CPU y escala a cero, sin GPU. La primera petición tras un periodo sin uso puede tardar unos segundos mientras arranca.
 
 ## Preguntas frecuentes
 
-**Genie Code no encuentra mis tablas** Escriban la ruta completa en el prompt, por ejemplo `taller_genie.ciencia_datos.polizas`, y verifiquen en Catalog que el esquema existe. Si usan otro catálogo, cámbienlo en el campo Catálogo de esta app y los prompts se actualizan.
+**Genie Code no encuentra mis tablas** Escriban la ruta completa en el prompt, por ejemplo `taller_genie.ciencia_datos.polizas`, y verifiquen en Catalog que el esquema existe. 
 
 **Mis métricas no coinciden con las de la guía** Los rangos de la guía suponen el mismo split por fecha y las variables del prompt. Si Genie Code usó otro modelo o otras variables, el resultado cambia un poco. Fuera de los rangos casi siempre hay una fuga de datos o un split aleatorio en una serie de tiempo.
 
-**Falla el registro del modelo en Unity Catalog** Verifiquen que tienen permiso `CREATE MODEL` en el esquema y ejecuten `mlflow.set_registry_uri('databricks-uc')` antes de registrar.
+**Falla el registro del modelo en Unity Catalog** Si el error menciona `AccessDenied` o `S3UploadFailedError`, la versión de MLflow es anterior a 2.17. Ejecuten `%pip install -U mlflow` y `dbutils.library.restartPython()` en la primera celda del notebook, `mlflow.set_registry_uri('databricks-uc')` y registren de nuevo.
 
 **El cómputo serverless no tiene una librería** Instálenla con `%pip install xgboost` en la primera celda, o pídanle a Genie Code que use scikit-learn.
 

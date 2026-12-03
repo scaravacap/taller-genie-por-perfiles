@@ -6,8 +6,7 @@
 2. En Genie Code, peguen el prompt del paso 1 de los tracks 1 y 2 y verifiquen que el asistente encuentra las tablas.
 3. En Genie One, hagan la pregunta del paso 2 del track 3 y confirmen que ve el esquema `negocio`.
 4. Habiliten Gmail y Google Drive en Customizations de Genie One con una cuenta de prueba y ejecuten la skill del paso 5 del track 3.
-5. Si van a usar workspaces compartidos, definan el catálogo de cada participante (`taller_genie_<nombre>`) y avisen que lo escriban en la app.
-6. Verifiquen qué está disponible en su workspace: metric views, pipelines declarativos, AI Functions y Model Serving. Los pasos afectados son el 5 y el 7 del track 2, el 7 y el 8 del track 1, y los conectores del track 3. Cada uno tiene una alternativa descrita.
+5. Pidan a cada participante que cree su cuenta de Free Edition antes de la sesión y confirme que puede abrir Genie Code y Genie One.
 
 ## Distribución del tiempo
 
@@ -82,7 +81,7 @@ En oro: tasa de pago 69,3% sobre los siniestros con decisión, monto pagado tota
 
 Genie Code y Genie One son modelos de lenguaje: no responden igual dos veces. Si una cifra no coincide, la pregunta útil para el grupo es qué definición usó. Esa discusión es parte del taller.
 
-Las funciones de interfaz (conectores, skills, tareas programadas, metric views, pipelines) cambian con las versiones de Databricks. Verifiquen los pasos 5 y 6 del track 3 y los pasos 5, 7 y 8 del track 2 en su workspace antes de la sesión.
+La interfaz de Genie One (conectores, skills, tareas programadas) cambia con las versiones de Databricks. Verifiquen los pasos 5 y 6 del track 3 antes de la sesión.
 
 ## Después de la sesión
 

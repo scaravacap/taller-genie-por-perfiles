@@ -19,8 +19,7 @@
 # MAGIC **Cómputo:** serverless. **Tiempo:** 1 minuto.
 # COMMAND ----------
 
-dbutils.widgets.text("catalogo", "taller_genie", "Catálogo")
-CAT = dbutils.widgets.get("catalogo").strip()
+CAT = "taller_genie"
 
 import os, sys
 _aqui = os.getcwd()
@@ -88,4 +87,4 @@ GROUP BY ALL ORDER BY ramo, estado
 # MAGIC %md
 # MAGIC ## Listo
 # MAGIC
-# MAGIC Las tablas quedaron en el esquema `negocio` del catálogo que escribieron en el widget (por defecto `taller_genie`). Abran **Genie One** en el menú lateral y sigan el Track 3 de la guía o de la app.
+# MAGIC Las tablas quedaron en el esquema `negocio` del catálogo `taller_genie`. Abran **Genie One** en el menú lateral y sigan el Track 3 de la guía o de la app.

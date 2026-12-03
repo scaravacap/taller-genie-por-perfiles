@@ -4,7 +4,6 @@
 
 Ustedes consumen datos, no los construyen. Con Genie One exploran las tablas, hacen preguntas de Comercial, Siniestros, Mercadeo y Talento Humano, validan las respuestas, le enseñan a Genie cómo habla su equipo con memoria y skills, y programan un resumen que llega solo.
 
-Los prompts usan el catálogo `taller_genie`. Si usan otro, reemplácenlo.
 
 ## Preparen sus datos
 
@@ -19,8 +18,6 @@ Creen las siete tablas del esquema `negocio` con un notebook. No tienen que escr
 
 **Resultado esperado.** Siete tablas en `taller_genie.negocio`: polizas (14.000 filas), siniestros (16.035), campanas_mercadeo (150), asesores (420), capacitaciones (4.336), productos (22) y sucursales (48).
 
-- Si comparten workspace con otras personas, cambien el widget `catalogo` por uno propio, por ejemplo `taller_genie_sunombre`, y escriban el mismo nombre en el campo Catálogo de esta app.
-- Si no pueden crear catálogos, usen uno donde tengan permiso de crear esquemas y escriban su nombre en el widget.
 
 ## Exploren los datos antes de preguntar
 
@@ -172,8 +169,6 @@ Esta skill usa dos **conectores**, integraciones MCP con otras aplicaciones: cre
 2. Pídanle a Genie que cree la skill, con el primer prompt.
 3. Pruébenla con `/` usando el resultado de una pregunta anterior y su propio correo como destinatario.
 
-**Atención.** Los conectores dependen de la interfaz web y de que el administrador los haya activado. Pruébenlos antes de la sesión con la misma cuenta que van a usar.
-
 **Crear la skill**
 
 > Crea un skill llamado informe-doc-correo que genere un Google Doc con resultados SQL, lo comparta con un destinatario y envíe el link del doc por Gmail. Inputs: título, email, contenido. Tools: google_file_create, gmail_send_email
@@ -187,7 +182,7 @@ Esperado: Genie crea la skill y la muestra en Customizations con sus instruccion
 Esperado: Llega un correo con el enlace a un Google Doc que contiene la tabla de tasa de pago por ramo.
 
 - **Ejercicio 5.** En grupos de dos, creen la skill, pruébenla con el resultado de una consulta del ejercicio anterior y ajústenla hasta que el documento y el correo lleguen como los usarían en su trabajo.
-- Si no ven la opción de conectores, el administrador del workspace debe activarla. Si su cuenta de correo es corporativa de Microsoft, usen una cuenta personal de Gmail o sigan la demostración del facilitador.
+- Los conectores autorizan con la cuenta de Google que elijan. Si su cuenta corporativa bloquea aplicaciones nuevas, usen una cuenta personal de Gmail.
 
 ## Tarea programada: el resumen que llega solo
 
@@ -236,7 +231,7 @@ La tabla `siniestros` trae `marca_antifraude`, un dato sensible. Hagan la pregun
 
 **Genie respondió distinto a la cifra de la guía** Genie no siempre responde igual. Pídanle que explique cómo contó y comparen la definición. Si usó otra definición razonable, esa diferencia es parte del ejercicio de validación.
 
-**No veo Customizations ni los conectores** El administrador del workspace debe activarlos. Mientras tanto, hagan el paso de memoria y de tareas y sigan la demostración del facilitador para la skill.
+**No veo Customizations ni los conectores** Busquen Customizations en el menú lateral de Genie One o el botón **+** del chat. Si el conector de Google no autoriza, revisen que la cuenta de Google permita aplicaciones de terceros.
 
 **La skill no se invoca con /** Escriban `/` y esperen la lista. Si no aparece, revisen en Customizations que la skill quedó activa y que el nombre es exactamente el que le pidieron.
 
