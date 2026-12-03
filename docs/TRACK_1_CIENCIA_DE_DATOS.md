@@ -122,7 +122,7 @@ En la vida real hay decenas de series. Con `applyInPandas`, Spark entrena un mod
 
 > Entrena un modelo de pronóstico por cada combinación de región y ramo de taller_genie.ciencia_datos.recaudo_diario usando groupBy(...).applyInPandas:
 >
-> 1. Define una función que reciba un pandas DataFrame con una sola combinación, genere las variables del paso anterior, divida por tiempo (los últimos 30 días para prueba), entrene un HistGradientBoostingRegressor y devuelva region, ramo, filas_entrenamiento, rmse, mape y r2
+> 1. Define una función que reciba un pandas DataFrame con una sola combinación, genere las variables de calendario (día de la semana, fin de semana, inicio de mes, quincena, fin de mes, mes, festivos de Colombia), lag_7, lag_14, promedios móviles de 7 y 28 días calculados solo con datos anteriores y un índice de tendencia, divida por tiempo (los últimos 30 días para prueba), entrene un HistGradientBoostingRegressor y devuelva region, ramo, filas_entrenamiento, rmse, mape y r2
 > 2. Aplícala sobre las 24 combinaciones y guarda el resultado en taller_genie.ciencia_datos.metricas_pronostico
 > 3. Muestra la tabla ordenada por MAPE y un gráfico de barras del R² por combinación
 > 4. Dime cuáles combinaciones son más difíciles de pronosticar y por qué

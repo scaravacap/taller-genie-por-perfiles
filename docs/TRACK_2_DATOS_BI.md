@@ -75,7 +75,7 @@ Una tabla plata no debe tener duplicados ni filas imposibles. Las filas rechazad
 
 **Prompt**
 
-> Con la limpieza del paso anterior, termina la capa plata:
+> Con la vista temporal de limpieza de siniestros_raw que creaste en este notebook, termina la capa plata:
 >
 > 1. Deduplica por id_siniestro conservando la fila con fecha_carga más reciente
 > 2. Separa a cuarentena las filas con poliza_id igual a SIN-POLIZA o con fecha_cierre anterior a fecha_ocurrencia, y agrega una columna motivo_cuarentena con el texto del problema
@@ -141,7 +141,7 @@ Lo que construyeron solo vale si otras personas lo encuentran y lo entienden. Ge
 
 **Prompt**
 
-> Documenta lo que construimos en taller_genie.plata y taller_genie.oro:
+> Documenta todas las tablas y vistas de taller_genie.plata y taller_genie.oro:
 >
 > 1. Agrega comentarios de tabla y de columna en Unity Catalog para cada tabla y vista, en español y pensados para que un analista de negocio entienda qué significa cada dato. Indica unidades (pesos colombianos), cómo se calcula cada medida y qué significa un valor nulo
 > 2. Etiqueta cada tabla con tags de Unity Catalog: capa (plata u oro), dominio (siniestros) y calidad (certificada o en revisión)
@@ -162,10 +162,10 @@ Lo que hicieron en notebooks se convierte en un pipeline que se programa y vigil
 
 **Prompt**
 
-> Convierte la limpieza de bronce a plata de este track en un pipeline de Lakeflow Spark Declarative Pipelines con SQL:
+> Crea un pipeline de Lakeflow Spark Declarative Pipelines con archivos SQL que lleve los datos de taller_genie.bronce.siniestros_raw (todas las columnas son texto) a una capa plata limpia y a una capa oro:
 >
 > 1. Una tabla streaming o materialized view de bronce que lea taller_genie.bronce.siniestros_raw
-> 2. Una tabla plata con la misma limpieza y deduplicación por id_siniestro
+> 2. Una tabla plata con esta limpieza: trim en todas las columnas; ramo, estado y ciudad en su forma canónica con tildes (por ejemplo En revisión, Bogotá); fecha_ocurrencia, fecha_reporte, fecha_cierre y fecha_carga a DATE (formatos yyyy-MM-dd, dd/MM/yyyy y dd-MMM-yyyy con el mes abreviado en español); monto_reclamado y monto_pagado a BIGINT (formatos 1234000, $ 1.234.000 y $1.234.000,00, y los textos -, N/A y NULL son nulos); marca_antifraude a booleano; poliza_id en mayúscula y sin espacios; y deduplicación por id_siniestro conservando la fila con fecha_carga más reciente
 > 3. Expectativas de calidad con CONSTRAINT ... EXPECT: poliza_id distinto de SIN-POLIZA con ON VIOLATION DROP ROW, y fecha_cierre mayor o igual a fecha_ocurrencia con ON VIOLATION DROP ROW. Agrega también una expectativa que solo registre (sin descartar) si monto_reclamado es nulo
 > 4. Una tabla oro con siniestros por ramo y mes
 > 5. Muéstrame la estructura de carpetas del pipeline y cómo ejecutarlo desde el editor de pipelines
@@ -182,12 +182,14 @@ El último paso es que corra solo. Pídanle a Genie Code la definición del job.
 
 **Prompt**
 
-> Genera la definición de un Lakeflow Job con Declarative Automation Bundles (databricks.yml) que ejecute en este orden:
+> Genera la definición de un Lakeflow Job con Declarative Automation Bundles (databricks.yml) para el flujo bronce, plata y oro de taller_genie.
 >
-> 1. El notebook de limpieza a plata
-> 2. El notebook de construcción de las tablas oro
-> 3. Una tarea de validación que falle si el conteo de plata es distinto de la suma de siniestros_mensual
-> con cómputo serverless, ejecución diaria a las 6:00 de Bogotá y una alerta por correo si falla. Explícame cómo validarlo y desplegarlo con el CLI de Databricks
+> Crea el databricks.yml y un notebook por tarea, con tres tareas encadenadas:
+> 1. Limpieza de taller_genie.bronce.siniestros_raw hacia taller_genie.plata.siniestros: normaliza textos, tipa fechas y montos, deduplica por id_siniestro y envía a taller_genie.plata.siniestros_cuarentena las filas con poliza_id SIN-POLIZA o con fecha_cierre anterior a fecha_ocurrencia
+> 2. Construcción de taller_genie.oro.siniestros_mensual a partir de plata
+> 3. Validación que falle si el conteo de plata es distinto de la suma de numero_siniestros de siniestros_mensual
+>
+> El job debe usar cómputo serverless, ejecución diaria a las 6:00 de Bogotá y una alerta por correo si falla. Explícame cómo validarlo y desplegarlo con el CLI de Databricks
 
 **Resultado esperado.** Un `databricks.yml` con un job de tres tareas encadenadas y un horario. Con `databricks bundle validate` pasa sin errores.
 
@@ -195,7 +197,7 @@ El último paso es que corra solo. Pídanle a Genie Code la definición del job.
 
 ## Preguntas frecuentes
 
-**Genie Code no encuentra la tabla cruda** Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe. 
+**Genie Code no encuentra la tabla cruda** Escriban la ruta completa en el prompt, `taller_genie.bronce.siniestros_raw`, y verifiquen en Catalog que el esquema existe.
 
 **Mis conteos no coinciden con los de la guía** Casi siempre hay una conversión que dejó nulos o una regla de cuarentena distinta. Pídanle a Genie Code que muestre las filas que cambiaron entre el paso anterior y este, y comparen con la lista del perfil.
 
