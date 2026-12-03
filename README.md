@@ -25,7 +25,18 @@ Los datos quedan en el catálogo `taller_genie`.
 
 La app es FastAPI con un frontend estático. No tiene paso de compilación ni dependencias fuera de `app/requirements.txt`.
 
-**Desde la interfaz.** En **Compute > Apps > Create app > Custom**, desplieguen desde la carpeta `app/` del Git folder.
+**Desde la interfaz, directo desde GitHub.** En **Compute > Apps > Create app > Custom**, escriban el nombre de la app y en el paso 2, **Configure Git repository**, usen estos valores:
+
+| Campo | Valor |
+|---|---|
+| Git repository URL | `https://github.com/scaravacap/taller-genie-por-perfiles` |
+| Git provider | GitHub |
+| Git reference (branch/tag/commit) | `main` |
+| Reference type | Branch |
+| Source code path | `app` |
+| Git credential | No credential (el repositorio es público) |
+
+Dejen sin marcar **Enable auto deploy on push events**, que no está disponible en repositorios públicos. Pulsen **Create app** y, cuando termine de crearse, **Deploy**. No hace falta configurar nada en el paso 3.
 
 **Desde el CLI.**
 
